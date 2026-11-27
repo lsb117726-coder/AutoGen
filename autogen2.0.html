@@ -1,0 +1,1450 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AutoGen · 全球车型世代档案</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{min-height:100vh;font-family:-apple-system,BlinkMacSystemFont,'PingFang SC','Microsoft YaHei',sans-serif;color:#fff;overflow-x:hidden;background:#000}
+.bg{position:fixed;inset:0;z-index:-1;background:linear-gradient(to top,#000,#000814 20%,#001d3d 50%,#003566 80%,#00456e)}
+.wrap{max-width:1160px;margin:0 auto;padding:0 16px;display:flex;flex-direction:column;align-items:center;min-height:100vh}
+.logo{margin-top:9vh;text-align:center;cursor:pointer;transition:margin .45s cubic-bezier(.4,0,.2,1)}
+.logo h1{font-size:56px;font-weight:700;letter-spacing:-2px;background:linear-gradient(135deg,#4fc3f7,#0288d1 30%,#7c4dff 60%,#e040fb);-webkit-background-clip:text;-webkit-text-fill-color:transparent;transition:font-size .45s}
+.logo p{font-size:14px;color:rgba(255,255,255,.45);margin-top:6px;font-weight:300}
+.logo.collapsed{margin-top:20px}
+.logo.collapsed h1{font-size:26px}
+.logo.collapsed p{font-size:0;opacity:0;height:0;margin:0;overflow:hidden}
+.sw{width:100%;max-width:740px;margin-top:26px;position:relative;transition:margin .45s}
+.sw.collapsed{margin-top:12px}
+.row{display:flex;gap:8px;align-items:center}
+.box{flex:1;position:relative;border-radius:22px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.12);transition:.25s}
+.box:focus-within{background:rgba(255,255,255,.13);border-color:rgba(79,195,247,.4);box-shadow:0 4px 20px rgba(79,195,247,.15)}
+.box input{width:100%;padding:14px 96px 14px 46px;background:none;border:0;outline:0;font-size:16px;color:#fff;font-family:inherit}
+.box input::placeholder{color:rgba(255,255,255,.3)}
+.mag{position:absolute;left:16px;top:50%;transform:translateY(-50%);width:19px;height:19px;color:rgba(255,255,255,.4)}
+.btns{position:absolute;right:8px;top:50%;transform:translateY(-50%);display:flex;gap:4px}
+.ib{width:34px;height:34px;border-radius:50%;border:0;background:none;color:rgba(255,255,255,.4);cursor:pointer;display:none;align-items:center;justify-content:center;font-size:15px}
+.ib.on{display:flex}
+.ib:hover{background:rgba(255,255,255,.1);color:#fff}
+.go{background:rgba(79,195,247,.2)!important;color:rgba(79,195,247,.85)!important;display:flex!important}
+.go:hover{background:rgba(79,195,247,.35)!important}
+.back{display:none;width:34px;height:34px;border-radius:50%;border:1px solid rgba(255,255,255,.12);background:rgba(255,255,255,.06);color:rgba(255,255,255,.55);cursor:pointer;flex-shrink:0;font-size:15px}
+.back.on{display:flex}
+.back:hover{background:rgba(255,255,255,.14);color:#fff}
+.sg{position:absolute;top:calc(100% + 6px);left:0;right:0;background:rgba(8,18,32,.97);border-radius:14px;border:1px solid rgba(255,255,255,.1);overflow:hidden;max-height:350px;overflow-y:auto;display:none;z-index:99;box-shadow:0 8px 32px rgba(0,0,0,.5)}
+.sg.on{display:block;animation:drop .22s}
+@keyframes drop{from{opacity:0;transform:translateY(-8px)}to{opacity:1;transform:none}}
+.sgi{padding:11px 16px;cursor:pointer;display:flex;align-items:center;gap:9px;font-size:14px;color:rgba(255,255,255,.8)}
+.sgi:hover{background:rgba(255,255,255,.08)}
+.sgi b{flex:1;font-weight:400;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sgi em{font-style:normal;font-size:11px;color:rgba(255,255,255,.3);background:rgba(255,255,255,.06);padding:2px 8px;border-radius:9px;white-space:nowrap}
+.tags{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px;justify-content:center;max-width:700px;transition:.4s}
+.tags.off{opacity:0;height:0;margin:0;overflow:hidden;pointer-events:none}
+.tag{padding:7px 13px;border-radius:18px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.08);color:rgba(255,255,255,.5);font-size:12px;cursor:pointer;transition:.2s}
+.tag:hover{background:rgba(255,255,255,.12);color:#fff;transform:translateY(-1px)}
+.browse{margin-top:16px;padding:9px 22px;border-radius:18px;background:rgba(79,195,247,.1);border:1px solid rgba(79,195,247,.22);color:rgba(79,195,247,.9);font-size:13px;cursor:pointer;font-family:inherit}
+.browse:hover{background:rgba(79,195,247,.18)}
+.browse.off{display:none}
+.stats{text-align:center;margin-top:12px;font-size:11px;color:rgba(255,255,255,.22);line-height:1.7}
+.stats.off{display:none}
+.res{width:100%;max-width:1160px;margin-top:18px;padding-bottom:80px}
+.card{animation:in .45s cubic-bezier(.175,.885,.32,1.275);background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.09);border-radius:18px;overflow:hidden;box-shadow:0 4px 24px rgba(0,0,0,.3)}
+@keyframes in{from{opacity:0;transform:translateY(18px) scale(.98)}to{opacity:1;transform:none}}
+.hd{padding:20px 24px 14px;border-bottom:1px solid rgba(255,255,255,.06);position:relative}
+.hd h2{font-size:21px;font-weight:600;display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding-right:34px;line-height:1.3}
+.sub{font-size:12px;color:rgba(255,255,255,.4);margin-top:5px}
+.sum{font-size:13px;color:rgba(255,255,255,.45);margin-top:8px;line-height:1.65}
+.meta{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.mc{font-size:11px;padding:3px 9px;border-radius:7px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.06);color:rgba(255,255,255,.42)}
+.x{position:absolute;right:16px;top:16px;width:28px;height:28px;border-radius:50%;border:0;background:rgba(255,255,255,.08);color:rgba(255,255,255,.5);cursor:pointer;font-size:13px}
+.x:hover{background:rgba(255,255,255,.18);color:#fff}
+.st1{font-size:10px;padding:2px 8px;border-radius:9px;font-weight:600;white-space:nowrap}
+.st1.cur{background:linear-gradient(135deg,#34c759,#30d158);color:#003d0e}
+.st1.end{background:rgba(255,255,255,.08);color:rgba(255,255,255,.45)}
+.st1.up{background:linear-gradient(135deg,#ff9f0a,#ff6723);color:#3d1e00}
+.fls{display:flex;flex-wrap:wrap;gap:6px;padding:13px 24px 3px}
+.pill{padding:5px 12px;border-radius:12px;font-size:11.5px;cursor:pointer;border:1px solid rgba(255,255,255,.08);background:rgba(255,255,255,.04);color:rgba(255,255,255,.42);user-select:none;transition:.18s}
+.pill:hover{background:rgba(255,255,255,.09);color:rgba(255,255,255,.7)}
+.pill.on{background:rgba(79,195,247,.16);border-color:rgba(79,195,247,.35);color:#4fc3f7}
+.tl{padding:2px 0}
+.gi{display:grid;grid-template-columns:128px 1fr;gap:24px;padding:14px 24px;border-bottom:1px solid rgba(255,255,255,.04);transition:background .2s}
+.gi:last-child{border-bottom:0}
+.gi:hover{background:rgba(255,255,255,.025)}
+.as{display:flex;flex-direction:column;gap:4px}
+.yr{font-size:20px;font-weight:600;letter-spacing:-.5px;line-height:1.1}
+.gi.fl .yr{font-size:17px;color:rgba(255,255,255,.7)}
+.rg{font-size:10.5px;color:rgba(255,255,255,.28)}
+.bd{display:flex;flex-wrap:wrap;gap:5px;align-items:center;margin-top:2px}
+.cd{font-size:10.5px;color:rgba(255,255,255,.34);background:rgba(255,255,255,.06);padding:1px 7px;border-radius:5px}
+.mn{min-width:0}
+.nm{font-size:14px;font-weight:600;color:rgba(255,255,255,.8);margin-bottom:6px;display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+.gi.fl .nm{color:rgba(255,255,255,.55);font-weight:500}
+.gt{font-size:10px;padding:1px 7px;border-radius:5px;font-weight:500}
+.gt.classic{background:rgba(79,195,247,.12);color:#4fc3f7}
+.gt.hot{background:rgba(255,159,10,.12);color:#ff9f0a}
+.gt.new{background:rgba(52,199,89,.12);color:#34c759}
+.ups{display:flex;flex-direction:column;gap:4px}
+.up{display:flex;gap:8px;font-size:12.5px;color:rgba(255,255,255,.5);line-height:1.6}
+.dot{width:4px;height:4px;border-radius:50%;background:rgba(79,195,247,.5);margin-top:7px;flex-shrink:0}
+.gi.fl .dot{background:rgba(255,255,255,.28);border-radius:1px;transform:rotate(45deg)}
+.empty{text-align:center;padding:24px;font-size:12.5px;color:rgba(255,255,255,.28)}
+.sp{padding:15px 24px 17px;border-top:1px solid rgba(255,255,255,.07);background:rgba(79,195,247,.025)}
+.sph{font-size:12.5px;font-weight:600;color:rgba(255,255,255,.62);display:flex;gap:8px;margin-bottom:9px}
+.sph span{font-size:11px;font-weight:400;color:rgba(255,255,255,.26)}
+.spi{display:grid;grid-template-columns:128px 1fr;gap:24px;padding:8px 0;border-top:1px dashed rgba(255,255,255,.06)}
+.spi:first-of-type{border-top:0;padding-top:2px}
+.spy{font-size:12px;font-weight:600;color:rgba(255,255,255,.55)}
+.spn{font-size:13px;font-weight:600;color:#e8eaed;margin-bottom:3px}
+.spx{font-size:12px;color:rgba(255,255,255,.44);line-height:1.6}
+.ft{padding:12px 24px;border-top:1px solid rgba(255,255,255,.06);font-size:11px;color:rgba(255,255,255,.25);display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.ft a{color:rgba(79,195,247,.75);text-decoration:none}
+.ft a:hover{color:#4fc3f7;text-decoration:underline}
+.nr{text-align:center;padding:30px 24px}
+.nri{font-size:38px;margin-bottom:10px;opacity:.7}
+.nrt{font-size:14px;color:rgba(255,255,255,.5)}
+.nrh{font-size:12px;color:rgba(255,255,255,.26);margin-top:10px;line-height:1.7}
+.all{display:none;width:100%;max-width:1160px;margin-top:18px;padding-bottom:80px}
+.all.on{display:block;animation:in .4s}
+.ah{font-size:14px;font-weight:600;color:rgba(255,255,255,.72);margin-bottom:16px}
+.ah span{font-size:11.5px;font-weight:400;color:rgba(255,255,255,.26);margin-left:8px}
+.ab{margin-bottom:15px}
+.ab h4{font-size:12px;color:rgba(255,255,255,.4);margin-bottom:7px;display:flex;gap:6px;font-weight:500}
+.ab h4 span{font-size:11px;color:rgba(255,255,255,.18)}
+.ch{display:flex;flex-wrap:wrap;gap:6px}
+.chip{padding:6px 11px;border-radius:12px;font-size:12.5px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.07);color:rgba(255,255,255,.62);cursor:pointer;transition:.15s}
+.chip:hover{background:rgba(79,195,247,.14);border-color:rgba(79,195,247,.3);color:#fff}
+.chip i{font-style:normal;font-size:10.5px;color:rgba(255,255,255,.22);margin-left:5px}
+.foot{text-align:center;padding:10px;font-size:10px;color:rgba(255,255,255,.14)}
+::-webkit-scrollbar{width:5px}
+::-webkit-scrollbar-thumb{background:rgba(255,255,255,.12);border-radius:3px}
+@media(max-width:820px){
+.gi,.spi{grid-template-columns:1fr;gap:7px;padding:13px 16px}
+.as{flex-direction:row;align-items:center;gap:9px;flex-wrap:wrap}
+.yr{font-size:17px}
+.gi.fl .yr{font-size:15px}
+.rg{display:none}
+.spi{padding:10px 0}
+.sp{padding:13px 16px 15px}
+}
+@media(max-width:600px){
+.logo{margin-top:6vh}
+.logo h1{font-size:38px}
+.logo.collapsed h1{font-size:22px}
+.box input{padding:13px 88px 13px 42px;font-size:15px}
+.hd{padding:15px 15px 11px}
+.hd h2{font-size:17px}
+.fls{padding:10px 15px 3px}
+.ft{padding:10px 15px;font-size:10.5px}
+}
+</style>
+</head>
+<body>
+<div class="bg"></div>
+<div class="wrap">
+  <div class="logo" id="logo" onclick="home()">
+    <h1>AutoGen</h1>
+    <p>搜索任意车型 · 探索每一代的演变历程</p>
+  </div>
+  <div class="sw" id="sw">
+    <div class="row">
+      <button class="back" id="back" onclick="home()">←</button>
+      <div class="box">
+        <svg class="mag" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></svg>
+        <input id="si" autocomplete="off" placeholder="输入车型或底盘代号，如 911、E46、思域、Type R、Giulia …">
+        <div class="btns">
+          <button class="ib" id="clr">✕</button>
+          <button class="ib go" id="go">→</button>
+        </div>
+      </div>
+    </div>
+    <div class="sg" id="sg"></div>
+  </div>
+  <div class="tags" id="tags"></div>
+  <button class="browse" id="browse" onclick="showAll()">浏览全部车型 →</button>
+  <div class="stats" id="stats"></div>
+  <div class="res" id="res"></div>
+  <div class="all" id="all"></div>
+  <div class="foot" id="foot"></div>
+</div>
+
+<script>
+/* ========== 品牌表 ========== */
+const B={
+Porsche:{cn:'保时捷',f:'🇩🇪',u:'https://www.porsche.com'},
+'Mercedes-Benz':{cn:'奔驰',f:'🇩🇪',u:'https://www.mercedes-benz.com'},
+BMW:{cn:'宝马',f:'🇩🇪',u:'https://www.bmw.com'},
+Audi:{cn:'奥迪',f:'🇩🇪',u:'https://www.audi.com'},
+Volkswagen:{cn:'大众',f:'🇩🇪',u:'https://www.volkswagen.com'},
+Toyota:{cn:'丰田',f:'🇯🇵',u:'https://www.toyota.com'},
+Honda:{cn:'本田',f:'🇯🇵',u:'https://www.honda.com'},
+Nissan:{cn:'日产',f:'🇯🇵',u:'https://www.nissan-global.com'},
+Mazda:{cn:'马自达',f:'🇯🇵',u:'https://www.mazda.com'},
+Subaru:{cn:'斯巴鲁',f:'🇯🇵',u:'https://www.subaru.com'},
+Mitsubishi:{cn:'三菱',f:'🇯🇵',u:'https://www.mitsubishi-motors.com'},
+Suzuki:{cn:'铃木',f:'🇯🇵',u:'https://www.suzuki.com'},
+Lexus:{cn:'雷克萨斯',f:'🇯🇵',u:'https://www.lexus.com'},
+Ford:{cn:'福特',f:'🇺🇸',u:'https://www.ford.com'},
+Chevrolet:{cn:'雪佛兰',f:'🇺🇸',u:'https://www.chevrolet.com'},
+Tesla:{cn:'特斯拉',f:'🇺🇸',u:'https://www.tesla.com'},
+Jeep:{cn:'Jeep',f:'🇺🇸',u:'https://www.jeep.com'},
+Dodge:{cn:'道奇',f:'🇺🇸',u:'https://www.dodge.com'},
+Lucid:{cn:'Lucid',f:'🇺🇸',u:'https://www.lucidmotors.com'},
+Hyundai:{cn:'现代',f:'🇰🇷',u:'https://www.hyundai.com'},
+Kia:{cn:'起亚',f:'🇰🇷',u:'https://www.kia.com'},
+BYD:{cn:'比亚迪',f:'🇨🇳',u:'https://www.byd.com'},
+NIO:{cn:'蔚来',f:'🇨🇳',u:'https://www.nio.com'},
+Xpeng:{cn:'小鹏',f:'🇨🇳',u:'https://www.xpeng.com'},
+'Li Auto':{cn:'理想',f:'🇨🇳',u:'https://www.lixiang.com'},
+Zeekr:{cn:'极氪',f:'🇨🇳',u:'https://www.zeekr.com'},
+AITO:{cn:'问界',f:'🇨🇳',u:'https://www.aito.com'},
+Xiaomi:{cn:'小米',f:'🇨🇳',u:'https://www.xiaomi.com'},
+GWM:{cn:'长城',f:'🇨🇳',u:'https://www.gwm.com.cn'},
+Wuling:{cn:'五菱',f:'🇨🇳',u:'https://www.wuling.com.cn'},
+Geely:{cn:'吉利',f:'🇨🇳',u:'https://www.geely.com'},
+Changan:{cn:'长安',f:'🇨🇳',u:'https://www.changan.com.cn'},
+Chery:{cn:'奇瑞',f:'🇨🇳',u:'https://www.chery.cn'},
+Volvo:{cn:'沃尔沃',f:'🇸🇪',u:'https://www.volvocars.com'},
+Polestar:{cn:'极星',f:'🇸🇪',u:'https://www.polestar.com'},
+Ferrari:{cn:'法拉利',f:'🇮🇹',u:'https://www.ferrari.com'},
+Lamborghini:{cn:'兰博基尼',f:'🇮🇹',u:'https://www.lamborghini.com'},
+'Alfa Romeo':{cn:'阿尔法·罗密欧',f:'🇮🇹',u:'https://www.alfaromeo.com'},
+Fiat:{cn:'菲亚特',f:'🇮🇹',u:'https://www.fiat.com'},
+McLaren:{cn:'迈凯伦',f:'🇬🇧',u:'https://www.mclaren.com'},
+Bentley:{cn:'宾利',f:'🇬🇧',u:'https://www.bentleymotors.com'},
+'Rolls-Royce':{cn:'劳斯莱斯',f:'🇬🇧',u:'https://www.rolls-roycemotorcars.com'},
+'Aston Martin':{cn:'阿斯顿·马丁',f:'🇬🇧',u:'https://www.astonmartin.com'},
+'Land Rover':{cn:'路虎',f:'🇬🇧',u:'https://www.landrover.com'},
+MINI:{cn:'MINI',f:'🇬🇧',u:'https://www.mini.com'},
+Bugatti:{cn:'布加迪',f:'🇫🇷',u:'https://www.bugatti.com'},
+Peugeot:{cn:'标致',f:'🇫🇷',u:'https://www.peugeot.com'},
+Renault:{cn:'雷诺',f:'🇫🇷',u:'https://www.renault.com'},
+Skoda:{cn:'斯柯达',f:'🇨🇿',u:'https://www.skoda-auto.com'}
+};
+
+const DATA_UPDATED='2026-11';
+const NOW=2026;
+
+/* ========== 车型数据 ========== */
+const CARS=[
+
+/* ---------- 保时捷 ---------- */
+{id:'porsche-911',b:'Porsche',cn:'保时捷911',n:'911',a:['992','991','997','996','993','964','930','gt3','gt2','turbo'],s:'后置发动机布局六十年不变，跑车界的活化石，已历八代。',
+sp:[
+{n:'Carrera RS 2.7',y:1973,e:1974,c:'901',x:['轻量化仅975kg，210马力','鸭尾扰流板由此得名','仅产1580辆']},
+{n:'959',y:1986,e:1993,x:['四驱+双涡轮450马力','B组赛车技术展示','共生产337台']},
+{n:'GT2 RS',y:2018,c:'991.2',x:['3.8T 700马力后驱','纽北6分47秒3，当时量产纪录']},
+{n:'911 S/T',y:2023,c:'992',x:['GT3 RS同款4.0L 518马力+6MT','限量1963台，纪念诞生60年']}],
+g:[
+{y:1964,e:1973,c:'901',n:'初代 901/911',x:['风冷2.0L水平对置六缸130马力','1972年Carrera RS 2.7仅产1580辆','首推Targa半敞篷'],tag:'classic'},
+{y:1973,e:1989,c:'930',n:'G系列',x:['首搭涡轮增压，鲸鱼尾翼','1978年Turbo升级3.3L 300马力','生产周期长达16年']},
+{y:1989,e:1994,c:'964',n:'964',x:['87%零部件重新设计，首配ABS','Carrera 4引入全时四驱','RS轻量化版仅1220kg']},
+{y:1994,e:1998,c:'993',n:'993',x:['最后一代风冷911','全新多连杆后悬架','Turbo首次双涡轮408马力'],tag:'classic'},
+{y:1998,e:2005,c:'996',n:'996',x:['转向水冷，煎蛋大灯引争议','首款GT3 360马力自吸','Turbo四驱420马力']},
+{y:2005,e:2012,c:'997',n:'997',x:['回归经典圆形大灯','首搭PDK双离合','GT2 RS 620马力']},
+{y:2012,e:2019,c:'991',n:'991',x:['全铝车身减重45kg','991.2基础版全面涡轮化','GT2 RS 700马力']},
+{y:2019,e:2024,c:'992',n:'992',x:['3.0T双涡轮+8速PDK','GT3坚持4.0L自吸510马力','Dakar越野版、S/T手动限量版'],tag:'new'},
+{y:2024,c:'992.2',n:'992.2 中期改款',t:'fl',x:['Carrera GTS首搭T-Hybrid混动','仪表全液晶，取消机械转速表','Turbo S同步混动化']}]},
+
+{id:'porsche-cayenne',b:'Porsche',cn:'保时捷Cayenne',n:'Cayenne',a:['卡宴','cayenne'],s:'保时捷首款SUV，曾被视为离经叛道，如今是品牌利润基石。',
+g:[
+{y:2002,e:2010,c:'E1',n:'第一代 9PA',x:['与大众途锐共享平台','V6/V8/Turbo三种动力','争议巨大但拯救了保时捷财务'],tag:'classic'},
+{y:2010,e:2018,c:'E2',n:'第二代 92A',x:['减重约180kg','首次推出插混版','8速Tiptronic变速箱']},
+{y:2018,e:2023,c:'E3',n:'第三代 PO536',x:['MLB Evo平台，全新数字座舱','Turbo GT 640马力','新增Coupe溜背版'],tag:'new'},
+{y:2023,c:'E3.2',n:'中期改款',t:'fl',x:['前后灯组与内饰重构','底盘与转向重新调校','纯电Cayenne同期推进']}]},
+
+{id:'porsche-taycan',b:'Porsche',cn:'保时捷Taycan',n:'Taycan',a:['taycan'],s:'保时捷首款纯电量产车，800V高压平台先行者。',
+g:[
+{y:2019,e:2024,c:'J1',n:'第一代',x:['首款800V量产车','Turbo S 761马力','两速后桥变速箱'],tag:'classic'},
+{y:2024,c:'J1.2',n:'中期改款',t:'fl',x:['全新前后包围与灯组','续航与充电功率提升','Turbo GT成纽北最速量产电车之一'],tag:'new'}]},
+
+{id:'porsche-718',b:'Porsche',cn:'保时捷718',n:'718',a:['cayman','boxster','gt4'],s:'中置引擎入门跑车，2025年转向纯电。',
+sp:[{n:'718 Cayman GT4 RS',y:2022,c:'982',x:['4.0L自吸500马力','纽北7分04秒']}],
+g:[
+{y:2016,e:2024,c:'982',n:'982',x:['2.0T/2.5T水平对置四缸','Cayman与Boxster双形态','GT4 RS 4.0L 500马力'],tag:'hot'},
+{y:2025,c:'983',n:'纯电718',x:['800V纯电平台','中置电池包','保留中置跑车比例'],tag:'new'}]},
+
+/* ---------- 奔驰 ---------- */
+{id:'mercedes-s',b:'Mercedes-Benz',cn:'奔驰S级',n:'S-Class',a:['s级','sclass','w140','w223','迈巴赫'],s:'豪华轿车标杆，几乎所有汽车安全技术都先在S级首发。',
+sp:[
+{n:'S65 AMG',y:2006,e:2013,c:'W221',x:['6.0L V12双涡轮604马力','V12豪华轿车最后堡垒']},
+{n:'迈巴赫 S680',y:2021,c:'W223',x:['6.0L V12 612马力','后排行政座椅与香氛系统']}],
+g:[
+{y:1972,e:1980,c:'W116',n:'W116',x:['首次正式启用S-Class命名','首配ABS防抱死制动','450 SEL 6.9旗舰'],tag:'classic'},
+{y:1979,e:1991,c:'W126',n:'W126',x:['安全气囊首次量产化','风阻系数仅0.36','累计产量超81万辆'],tag:'hot'},
+{y:1991,e:1998,c:'W140',n:'W140 虎头奔',x:['首次搭载V12（M120 6.0L）','双层隔音玻璃、电动关门','车身尺寸史上最大'],tag:'hot'},
+{y:1998,e:2005,c:'W220',n:'W220',x:['Airmatic空气悬架、COMAND','Pre-Safe预碰撞安全首发']},
+{y:2005,e:2013,c:'W221',n:'W221',x:['夜视辅助系统首发','全LED大灯首发','S65 AMG V12双涡轮604马力']},
+{y:2013,e:2020,c:'W222',n:'W222',x:['Magic Body Control路面扫描','双联屏内饰定义时代','迈巴赫子品牌复活']},
+{y:2020,c:'W223',n:'W223',x:['12.8英寸OLED中控','后轮转向最大10度','L3级DRIVE PILOT（部分市场）'],tag:'new'}]},
+
+{id:'mercedes-g',b:'Mercedes-Benz',cn:'奔驰G级',n:'G-Class',a:['大g','g级','gclass','6x6'],s:'从军用越野车到顶级豪华图腾，方盒子轮廓四十余年几乎未变。',
+sp:[
+{n:'G63 AMG 6x6',y:2013,e:2015,c:'W463',x:['六轮驱动+门式车桥','限量约100台']},
+{n:'迈巴赫 G650 Landaulet',y:2017,c:'W463',x:['敞篷+迈巴赫后排','限量99台']}],
+g:[
+{y:1979,e:1991,c:'W460',n:'W460',x:['军车血统，麦格纳斯太尔代工','前中后三把差速锁确立','方盒子造型沿用至今'],tag:'classic'},
+{y:1990,e:2018,c:'W463',n:'W463',x:['转向豪华：真皮与木饰','G55/G63 AMG V8','生产28年成为图腾'],tag:'hot'},
+{y:2018,e:2024,c:'W463.2',n:'W463 大改款',x:['车身加宽、减重170kg','前悬改为独立悬架','G63 4.0T V8 585马力']},
+{y:2024,c:'W465',n:'W465',x:['G500换装3.0T直六+48V','纯电G580四电机原地掉头'],tag:'new'}]},
+
+{id:'mercedes-c',b:'Mercedes-Benz',cn:'奔驰C级',n:'C-Class',a:['c级','cclass','w206','c63'],s:'奔驰最畅销车系，中型豪华轿车的主力。',
+sp:[
+{n:'C63 AMG Black Series',y:2011,e:2014,c:'W204',x:['6.2L V8 517马力','限量约800台']},
+{n:'AMG C63 S E Performance',y:2023,c:'W206',x:['2.0T+后轴电机综合680马力','插混系统源自F1技术']}],
+g:[
+{y:1982,e:1993,c:'W201',n:'190E (Baby Benz)',x:['首款紧凑级奔驰','190E 2.3-16为DTM而生','奠定C级血统'],tag:'classic'},
+{y:1993,e:2000,c:'W202',n:'W202',x:['正式启用C级命名','首推旅行版']},
+{y:2000,e:2007,c:'W203',n:'W203',x:['造型更圆润','C32 AMG机械增压']},
+{y:2007,e:2014,c:'W204',n:'W204',x:['C63 AMG 6.2L V8 457马力','操控口碑大幅提升'],tag:'hot'},
+{y:2014,e:2021,c:'W205',n:'W205',x:['内饰质感飞跃','C63 S AMG 510马力','首推插混版']},
+{y:2021,c:'W206',n:'W206',x:['全系四缸+48V轻混','纵置11.9英寸中控屏','AMG C63改用2.0T插混'],tag:'new'}]},
+
+{id:'mercedes-e',b:'Mercedes-Benz',cn:'奔驰E级',n:'E-Class',a:['e级','eclass','w214','w213'],s:'中大型行政轿车，全球公务车与出租车的常见选择。',
+g:[
+{y:1984,e:1995,c:'W124',n:'W124',x:['以耐用著称的一代','500E由保时捷协助组装'],tag:'classic'},
+{y:1995,e:2002,c:'W210',n:'W210',x:['四圆灯设计语言','E55 AMG V8']},
+{y:2002,e:2009,c:'W211',n:'W211',x:['首配SBC电子制动','E63 AMG 6.2L V8']},
+{y:2009,e:2016,c:'W212',n:'W212',x:['分体式大灯','E63 AMG S 4MATIC 585马力']},
+{y:2016,e:2023,c:'W213',n:'W213',x:['双联屏内饰','E53 AMG轻混']},
+{y:2023,c:'W214',n:'W214',x:['全新电子架构','MBUX超级屏','插混纯电续航提升'],tag:'new'}]},
+
+{id:'mercedes-a',b:'Mercedes-Benz',cn:'奔驰A级',n:'A-Class',a:['a级','aclass','a45'],s:'奔驰入门车型，从三明治车身到运动掀背。',
+sp:[{n:'A45 AMG S',y:2019,c:'W177',x:['2.0T 421马力','最快量产四缸']}],
+g:[
+{y:1997,e:2004,c:'W168',n:'第一代',x:['三明治车身结构','麋鹿测试翻车事件'],tag:'classic'},
+{y:2004,e:2012,c:'W169',n:'第二代',x:['车身刚性提升','更常规化']},
+{y:2012,e:2018,c:'W176',n:'第三代',x:['A45 AMG 2.0T 381马力','年轻化转型'],tag:'hot'},
+{y:2018,c:'W177',n:'第四代',x:['MBUX双联屏首发','A45 S 421马力','国产A级三厢长轴'],tag:'new'}]},
+
+/* ---------- 宝马 ---------- */
+{id:'bmw-3',b:'BMW',cn:'宝马3系',n:'3 Series',a:['3系','bmw3','e46','e90','g20','g28','m3','csl'],s:'运动豪华轿车标杆，定义了驾驶者之车。',
+sp:[
+{n:'M3 (E30)',y:1986,e:1991,c:'E30',x:['S14 2.3L 195马力','DTM认证车，外扩轮拱']},
+{n:'M3 CSL',y:2003,c:'E46',x:['S54 3.2L 360马力','碳纤维车顶减重110kg','限量1383台']},
+{n:'M3 CS',y:2023,c:'G80',x:['S58 3.0T 550马力','纽北7分28秒']}],
+g:[
+{y:1975,e:1983,c:'E21',n:'E21',x:['取代02系列','仅提供双门Coupe','323i 2.3L直六143马力'],tag:'classic'},
+{y:1982,e:1994,c:'E30',n:'E30',x:['首次推出四门版','M3 S14四缸195马力','公认宝马经典之作'],tag:'hot'},
+{y:1990,e:2000,c:'E36',n:'E36',x:['全面现代化设计','首次多连杆Z-axle后悬','M3 3.2L 321马力']},
+{y:1998,e:2006,c:'E46',n:'E46',x:['被誉为最完美3系','M3 S54直六343马力','CSL轻量化仅1385kg'],tag:'hot'},
+{y:2005,e:2013,c:'E90',n:'E90 / E92',x:['M3搭S65 V8 420马力','iDrive首次引入','335i开启涡轮时代']},
+{y:2012,e:2019,c:'F30',n:'F30 / F35',x:['全面涡轮化','M3 S55双涡轮431马力','F35长轴距专供中国']},
+{y:2018,c:'G20',n:'G20 / G28',x:['CLAR平台','M3 Competition 510马力，首搭四驱','2022年曲面双联屏LCI'],tag:'new'}]},
+
+{id:'bmw-5',b:'BMW',cn:'宝马5系',n:'5 Series',a:['5系','bmw5','e39','g60','m5'],s:'中大型豪华轿车，长期与E级、A6三分天下。',
+sp:[
+{n:'M5 (E28)',y:1985,e:1988,c:'E28',x:['M88直六，首款M5','手工组装']},
+{n:'M5 Competition',y:2018,e:2023,c:'F90',x:['4.4T V8 625马力','可切换后驱的M xDrive']},
+{n:'M5 (G90)',y:2024,c:'G90',x:['4.4T V8插混，综合727马力']}],
+g:[
+{y:1972,e:1981,c:'E12',n:'E12',x:['宝马首款中大型轿车','确立四门豪华运动路线'],tag:'classic'},
+{y:1981,e:1988,c:'E28',n:'E28',x:['首款M5诞生（M88直六）','德国高速巡航利器']},
+{y:1988,e:1995,c:'E34',n:'E34',x:['首次提供旅行版','M5 3.6L直六315马力']},
+{y:1995,e:2003,c:'E39',n:'E39',x:['公认最优雅5系','M5 E39 4.9L V8 400马力'],tag:'hot'},
+{y:2003,e:2010,c:'E60',n:'E60',x:['班戈设计引发巨大争议','M5 V10 507马力，F1血统']},
+{y:2010,e:2016,c:'F10',n:'F10',x:['M5 4.4T V8 560马力','首推插混530Le（中国）']},
+{y:2016,e:2023,c:'G30',n:'G30',x:['CLAR平台','M5 Competition 625马力']},
+{y:2023,c:'G60',n:'G60 / G68',x:['纯电i5同堂销售','M5首次采用插混V8','后排31英寸悬浮屏（中国）'],tag:'new'}]},
+
+{id:'bmw-7',b:'BMW',cn:'宝马7系',n:'7 Series',a:['7系','bmw7','e38','g70','i7'],s:'宝马旗舰，从驾驶者之车走向后排尊崇。',
+sp:[
+{n:'M760Li xDrive',y:2016,e:2022,c:'G11',x:['6.6L V12双涡轮610马力','V12绝唱']},
+{n:'i7 M70',y:2023,c:'G70',x:['双电机660马力','劳斯莱斯同平台']}],
+g:[
+{y:1977,e:1986,c:'E23',n:'第一代',x:['宝马首款旗舰','直六与V8'],tag:'classic'},
+{y:1986,e:1994,c:'E32',n:'第二代',x:['首推V12 750iL','车载电话与冰箱']},
+{y:1994,e:2001,c:'E38',n:'第三代',x:['《非常人贩》座驾','公认最优雅7系'],tag:'hot'},
+{y:2001,e:2008,c:'E65',n:'第四代',x:['iDrive首发','班戈设计争议']},
+{y:2008,e:2015,c:'F01',n:'第五代',x:['8速变速箱','ActiveHybrid']},
+{y:2015,e:2022,c:'G11',n:'第六代',x:['碳纤维车架','M760Li V12 610马力']},
+{y:2022,c:'G70',n:'第七代',x:['分体大灯与巨型双肾','i7纯电同堂','31英寸后排巨幕'],tag:'new'}]},
+
+{id:'bmw-x5',b:'BMW',cn:'宝马X5',n:'X5',a:['x5','bmwx5','e53','g05'],s:'宝马首款SUV，开创Sports Activity Vehicle概念。',
+g:[
+{y:1999,e:2006,c:'E53',n:'第一代',x:['宝马首款SUV','引入xDrive四驱','4.6is V8 347马力'],tag:'classic'},
+{y:2006,e:2013,c:'E70',n:'第二代',x:['首次提供七座','X5 M 4.4T V8 555马力']},
+{y:2013,e:2018,c:'F15',n:'第三代',x:['轻量化、空气悬架','插混xDrive40e']},
+{y:2018,e:2023,c:'G05',n:'第四代',x:['CLAR平台','国产长轴X5（中国专属）','X5 M Competition 625马力'],tag:'new'},
+{y:2023,c:'G05.2',n:'中期改款',t:'fl',x:['前后灯组与保险杠更新','双联屏iDrive 8.5']}]},
+
+/* ---------- 奥迪 ---------- */
+{id:'audi-a4',b:'Audi',cn:'奥迪A4 / A5',n:'A4 / A5',a:['a4','a4l','a5','b9','b10','rs4'],s:'奥迪中型车主力，2024年起由A5接替A4命名。',
+sp:[
+{n:'RS4 Avant',y:1999,e:2001,c:'B5',x:['2.7T双涡轮380马力','首款RS4，约6000台']},
+{n:'RS4 Avant',y:2017,c:'B9',x:['2.9T V6 450马力','与保时捷共研']}],
+g:[
+{y:1994,e:2001,c:'B5',n:'B5',x:['取代奥迪80','S4 2.7T双涡轮','quattro四驱热销'],tag:'classic'},
+{y:2000,e:2006,c:'B6',n:'B6',x:['PL46平台','S4 4.2L V8']},
+{y:2004,e:2008,c:'B7',n:'B7',x:['大嘴格栅确立','RS4 4.2L V8 420马力']},
+{y:2007,e:2015,c:'B8',n:'B8',x:['MLB纵置平台','中国国产A4L长轴距','RS4 4.2L V8 450马力']},
+{y:2015,e:2024,c:'B9',n:'B9 / B9.5',x:['全液晶虚拟座舱','RS4 2.9T V6 450马力','12V/48V轻混']},
+{y:2024,c:'B10',n:'A5 (B10) 接替A4',x:['A5取代A4命名','PPC平台，2.0T+48V','全新数字座舱'],tag:'new'}]},
+
+{id:'audi-a6',b:'Audi',cn:'奥迪A6',n:'A6',a:['a6','a6l','c8','rs6'],s:'中国公务车市场的代名词，官车形象深入人心。',
+sp:[
+{n:'RS6 Avant',y:2008,e:2010,c:'C6',x:['5.0L V10双涡轮580马力','兰博基尼同源V10']},
+{n:'RS6 Avant Performance',y:2016,e:2018,c:'C7',x:['4.0T V8 605马力']}],
+g:[
+{y:1994,e:1997,c:'C4',n:'第一代',x:['首款挂A6名称','1.8T/2.8 V6']},
+{y:1997,e:2004,c:'C5',n:'C5',x:['圆润车身，国产A6开创加长先例','2.7T双涡轮'],tag:'classic'},
+{y:2004,e:2011,c:'C6',n:'C6',x:['大嘴格栅','RS6 5.0 V10双涡轮580马力']},
+{y:2011,e:2018,c:'C7',n:'C7',x:['矩阵式LED大灯','RS6 4.0T V8 560马力']},
+{y:2018,c:'C8',n:'C8',x:['双触屏MMI','RS6 Avant 600马力','国产A6L长轴'],tag:'new'}]},
+
+{id:'audi-q5',b:'Audi',cn:'奥迪Q5',n:'Q5',a:['q5','q5l','sq5'],s:'豪华中型SUV销量常胜车型。',
+sp:[{n:'SQ5',y:2017,c:'FY',x:['3.0T V6 354马力']}],
+g:[
+{y:2008,e:2017,c:'8R',n:'第一代',x:['MLB平台','国产Q5加价热销'],tag:'classic'},
+{y:2017,e:2024,c:'FY',n:'第二代',x:['国产Q5L轴距2908mm','quattro ultra适时四驱','12V轻混'],tag:'hot'},
+{y:2024,c:'GU',n:'第三代',x:['PPC平台','48V轻混全系','SQ5 3.0T 367马力'],tag:'new'}]},
+
+/* ---------- 大众 ---------- */
+{id:'vw-golf',b:'Volkswagen',cn:'大众高尔夫',n:'Golf',a:['高尔夫','golf','gti','mk7','mk8','r32'],s:'定义掀背车标准，全球累计销量超3700万辆。',
+sp:[
+{n:'Golf GTI',y:1976,e:1983,c:'Mk1',x:['1.6L 110马力，开创钢炮品类','格纹座椅与高尔夫球挡把']},
+{n:'Golf R32',y:2002,e:2004,c:'Mk4',x:['3.2L VR6 241马力','首款量产DSG车型']},
+{n:'GTI Clubsport S',y:2016,c:'Mk7',x:['310马力，拆后座减重','纽北前驱纪录7分49秒21','限量400台']},
+{n:'Golf R 333',y:2023,c:'Mk8',x:['333马力，限量333台']}],
+g:[
+{y:1974,e:1983,c:'Mk1',n:'第一代',x:['乔治亚罗设计，取代甲壳虫','1976年GTI开创钢炮品类','1.6L 110马力'],tag:'classic'},
+{y:1983,e:1992,c:'Mk2',n:'第二代',x:['轴距加长','GTI 16V 139马力','Syncro四驱']},
+{y:1991,e:1997,c:'Mk3',n:'第三代',x:['首搭VR6 2.8L 174马力','TDI柴油机引入','双气囊标配']},
+{y:1997,e:2003,c:'Mk4',n:'第四代',x:['内饰质感飞跃','R32 3.2L VR6 241马力','首款量产DSG'],tag:'hot'},
+{y:2003,e:2008,c:'Mk5',n:'第五代',x:['PQ35平台','GTI 2.0T EA113 200马力','后悬升级多连杆']},
+{y:2008,e:2012,c:'Mk6',n:'第六代',x:['Mk5深度改良','Golf R首次登场270马力']},
+{y:2012,e:2019,c:'Mk7',n:'第七代',x:['MQB平台，减重100kg','GTI Clubsport S纽北前驱纪录','Golf R 310马力'],tag:'hot'},
+{y:2019,e:2024,c:'Mk8',n:'第八代',x:['全触控数字化内饰','Golf R 333马力','48V轻混eTSI'],tag:'new'},
+{y:2024,c:'Mk8.5',n:'中期改款',t:'fl',x:['实体按键回归方向盘','车机与灯组升级','GTI/R动力小幅上调']}]},
+
+{id:'vw-passat',b:'Volkswagen',cn:'大众帕萨特',n:'Passat',a:['帕萨特','passat','迈腾','magotan'],s:'全球中型轿车常青树，国内迈腾帕萨特双车。',
+g:[
+{y:1973,e:1980,c:'B1',n:'第一代',x:['达斯奥托接棒者','1.3L/1.5L'],tag:'classic'},
+{y:1980,e:1988,c:'B2',n:'第二代',x:['国内桑塔纳就是B2','加长轴距先例']},
+{y:1988,e:1996,c:'B3',n:'第三代',x:['全面前驱化','B4为深度改款']},
+{y:1996,e:2005,c:'B5',n:'第四代',x:['激光焊接车身','国内帕萨特国产起点'],tag:'hot'},
+{y:2005,e:2011,c:'B6',n:'第五代',x:['TSI+DSG黄金动力','国内迈腾']},
+{y:2011,e:2019,c:'B7',n:'第六代',x:['国内迈腾轴距加长','1.8TSI主力']},
+{y:2019,e:2024,c:'B8',n:'第七代',x:['MQB平台','帕萨特/迈腾双线']},
+{y:2024,c:'B9',n:'第八代',x:['新平台','1.5T Evo2+48V','插混续航100km'],tag:'new'}]},
+
+{id:'vw-tiguan',b:'Volkswagen',cn:'大众途观',n:'Tiguan',a:['途观','tiguan','途观l'],s:'德系SUV销量王，国内途观L长轴独享。',
+g:[
+{y:2007,e:2016,c:'5N',n:'第一代',x:['PQ35平台','国内2010年国产即加价'],tag:'classic'},
+{y:2016,e:2024,c:'AD1',n:'第二代',x:['MQB平台','国内途观L轴距2791mm','途观X轿跑版'],tag:'hot'},
+{y:2024,c:'CT1',n:'第三代',x:['全新设计语言','1.5T轻混与插混','纯电续航100km'],tag:'new'}]},
+
+{id:'vw-id3',b:'Volkswagen',cn:'大众ID.3',n:'ID.3',a:['id3','id.3'],s:'MEB平台首款量产车。',
+g:[
+{y:2020,e:2023,c:'MEB',n:'第一代',x:['MEB平台首款','后驱布局'],tag:'classic'},
+{y:2023,c:'MEB.2',n:'改款',t:'fl',x:['续航提升','内饰材质升级'],tag:'new'}]},
+
+{id:'vw-beetle',b:'Volkswagen',cn:'大众甲壳虫',n:'Beetle',a:['甲壳虫','beetle'],s:'全球产量最高的单一车型，2019年谢幕。',
+g:[
+{y:1938,e:2003,c:'Type 1',n:'初代',x:['累计产量2150万辆','后置风冷水平对置发动机','墨西哥工厂生产至2003年'],tag:'classic'},
+{y:1997,e:2010,c:'1C',n:'新甲壳虫',x:['基于高尔夫平台','三圆弧造型'],tag:'hot'},
+{y:2011,e:2019,c:'A5',n:'第三代',x:['更加男性化设计','1.2T/1.4T/2.0T','2019年停产'],tag:'new'}]},
+
+/* ---------- 丰田 ---------- */
+{id:'toyota-corolla',b:'Toyota',cn:'丰田卡罗拉',n:'Corolla',a:['卡罗拉','花冠','ae86','雷凌','levin'],s:'全球累计销量超5000万辆，史上最畅销车系。',
+sp:[
+{n:'Corolla Levin AE86',y:1983,e:1987,c:'E80',x:['4A-GE 1.6L 130马力','后驱+轻量化，漂移文化图腾','《头文字D》主角车']},
+{n:'Corolla GR (E210)',y:2022,c:'E210',x:['1.6T三缸300马力','GR-Four四驱','WRC技术下放']}],
+g:[
+{y:1966,e:1970,c:'E10',n:'第一代',x:['花冠之名由此而来','1.1L K系列发动机'],tag:'classic'},
+{y:1970,e:1974,c:'E20',n:'第二代',x:['车身加大','推出Levin双门运动版']},
+{y:1974,e:1979,c:'E30',n:'第三代',x:['石油危机中凭省油热销','累计出口破百万']},
+{y:1979,e:1983,c:'E70',n:'第四代',x:['仍为后驱布局','1.8L 3T-GTE涡轮']},
+{y:1983,e:1987,c:'E80',n:'第五代',x:['全面转向前驱','AE86保留后驱，漂移文化图腾'],tag:'hot'},
+{y:1987,e:1991,c:'E90',n:'第六代',x:['全前驱化','4A-GE 20气门运动版']},
+{y:1991,e:1995,c:'E100',n:'第七代',x:['圆润设计语言','舒适性大幅提升']},
+{y:1995,e:2000,c:'E110',n:'第八代',x:['首搭VVT-i','油耗与动力同步改善']},
+{y:2000,e:2006,c:'E120',n:'第九代',x:['全球化设计','国内称花冠','1ZZ-FE耐用省油']},
+{y:2006,e:2013,c:'E140',n:'第十代',x:['国内正式命名卡罗拉','CVT变速箱加入','全球累计破3500万'],tag:'hot'},
+{y:2013,e:2018,c:'E170',n:'第十一代',x:['Keen Look设计语言','双擎混动版国产']},
+{y:2018,c:'E210',n:'第十二代',x:['TNGA-C平台，重心降低','后悬改为多连杆独立','1.2T/1.8双擎/2.0双擎'],tag:'new'}]},
+
+{id:'toyota-camry',b:'Toyota',cn:'丰田凯美瑞',n:'Camry',a:['凯美瑞','佳美'],s:'全球最畅销中型轿车，以可靠性著称，已历九代。',
+g:[
+{y:1982,e:1986,c:'V10',n:'第一代',x:['从Celica Camry独立','前驱1.8L/2.0L四缸'],tag:'classic'},
+{y:1986,e:1991,c:'V20',n:'第二代',x:['新增V6选项','首推旅行版']},
+{y:1991,e:1996,c:'XV10',n:'第三代',x:['车身大幅放大','3.0L V6 185马力']},
+{y:1996,e:2001,c:'XV20',n:'第四代',x:['成为美国最畅销轿车','全系双气囊']},
+{y:2001,e:2006,c:'XV30',n:'第五代',x:['3.3L V6','首配导航系统']},
+{y:2006,e:2011,c:'XV40',n:'第六代',x:['首推Camry Hybrid','3.5L V6 268马力'],tag:'hot'},
+{y:2011,e:2017,c:'XV50',n:'第七代',x:['混动油耗大幅下降','2015年中期改款更运动']},
+{y:2017,e:2023,c:'XV70',n:'第八代',x:['TNGA-K平台','2.5L Dynamic Force热效率41%','标配TSS安全系统']},
+{y:2023,c:'XV80',n:'第九代',x:['全系混动为主','全新设计语言与座舱','TSS 3.0'],tag:'new'}]},
+
+{id:'toyota-rav4',b:'Toyota',cn:'丰田RAV4',n:'RAV4',a:['rav4','荣放','威兰达','xa50'],s:'城市SUV开创者之一，多年蝉联全球SUV销量冠军。',
+g:[
+{y:1994,e:2000,c:'XA10',n:'第一代',x:['承载式车身，定义城市SUV','基于卡罗拉平台'],tag:'classic'},
+{y:2000,e:2006,c:'XA20',n:'第二代',x:['车身增大','首次提供三门版']},
+{y:2006,e:2013,c:'XA30',n:'第三代',x:['尺寸全面放大','首配V6与七座']},
+{y:2013,e:2018,c:'XA40',n:'第四代',x:['回归紧凑定位','首次提供混动版']},
+{y:2018,e:2025,c:'XA50',n:'第五代',x:['TNGA-K平台，造型硬朗','双擎混动与插混Prime','2024年中期改款'],tag:'hot'},
+{y:2025,c:'XA60',n:'第六代',x:['全新设计语言','全系取消纯燃油','智能座舱与TSS 4.0'],tag:'new'}]},
+
+{id:'toyota-lc',b:'Toyota',cn:'丰田陆地巡洋舰',n:'Land Cruiser',a:['陆巡','landcruiser','兰德酷路泽','霸道','普拉多','lc300','lc250'],s:'全球最强悍的越野车之一，七十余年以极致可靠性闻名。',
+g:[
+{y:1951,e:1960,c:'BJ',n:'BJ / FJ 系列',x:['受Jeep启发打造','确立硬派越野定位'],tag:'classic'},
+{y:1960,e:1984,c:'40',n:'40系列',x:['最经典陆巡','全球探险标配','生产长达24年'],tag:'hot'},
+{y:1980,e:1989,c:'60',n:'60系列',x:['首次融入舒适性','豪华越野先驱']},
+{y:1989,e:1997,c:'80',n:'80系列',x:['全时四驱+中央差速锁','4.5L直六1FZ-FE']},
+{y:1998,e:2007,c:'100',n:'100系列',x:['V8首次引入','KDSS动态悬架']},
+{y:2007,e:2021,c:'200',n:'200系列',x:['5.7L V8 3UR-FE','CRAWL低速巡航','多地形选择系统']},
+{y:2021,c:'300',n:'300系列',x:['TNGA-F平台减重200kg','3.5T V6双涡轮+10AT','取消V8；同期推出LC250分支'],tag:'new'}]},
+
+{id:'toyota-supra',b:'Toyota',cn:'丰田Supra',n:'Supra',a:['supra','牛魔王','a80','2jz','a90'],s:'直列六缸传奇，《速度与激情》带火的日系性能图腾。',
+sp:[
+{n:'Supra RZ',y:1993,e:2002,c:'A80',x:['2JZ-GTE双涡轮+6MT','铸铁缸体，改装潜力极大']},
+{n:'GR Supra A90 Final Edition',y:2025,e:2026,c:'A90',x:['435马力','B58平台合作收官之作']}],
+g:[
+{y:1978,e:1981,c:'A40',n:'第一代',x:['基于Celica平台','2.6L直列六缸'],tag:'classic'},
+{y:1981,e:1986,c:'A60',n:'第二代',x:['脱离Celica独立','首推涡轮增压版']},
+{y:1986,e:1993,c:'A70',n:'第三代',x:['7M-GTE涡轮直六230马力','首配TEMS电子悬架']},
+{y:1993,e:2002,c:'A80',n:'第四代',x:['2JZ-GTE双涡轮，改装潜力巨大','6速Getrag手动','停产多年后价格飙升至天价'],tag:'hot'},
+{y:2019,e:2026,c:'A90',n:'第五代',x:['与BMW Z4共平台，B58 3.0T','GR Supra手动挡版','2026年推出最终版后停产'],tag:'new'}]},
+
+{id:'toyota-prius',b:'Toyota',cn:'丰田普锐斯',n:'Prius',a:['普锐斯'],s:'全球首款量产混合动力车，混动普及的开路者。',
+g:[
+{y:1997,e:2003,c:'NHW10',n:'第一代',x:['全球首款量产混动轿车','油耗表现颠覆认知'],tag:'classic'},
+{y:2003,e:2009,c:'NHW20',n:'第二代',x:['确立楔形车身','全球销量突破百万']},
+{y:2009,e:2015,c:'ZVW30',n:'第三代',x:['风阻系数0.25','插混版Prius PHV登场']},
+{y:2015,e:2022,c:'ZVW50',n:'第四代',x:['TNGA平台，热效率40%','造型激进化']},
+{y:2022,c:'XW60',n:'第五代',x:['2.0L混动，动力大幅提升','太阳能车顶选装','造型回归流线'],tag:'new'}]},
+
+{id:'toyota-alphard',b:'Toyota',cn:'丰田埃尔法',n:'Alphard',a:['埃尔法','alphard','威尔法','vellfire'],s:'国内豪华MPV加价王，明星保姆车标配。',
+g:[
+{y:2002,e:2008,c:'AH10',n:'第一代',x:['日本本土豪华MPV','2.4L/3.0L'],tag:'classic'},
+{y:2008,e:2015,c:'AH20',n:'第二代',x:['国内加价神话起点','双侧电滑门']},
+{y:2015,e:2023,c:'AH30',n:'第三代',x:['2.5L混动为主力','航空座椅成标配'],tag:'hot'},
+{y:2023,c:'AH40',n:'第四代',x:['TNGA-K平台','2.4T+2.5L混动','与威尔法合并为姊妹车'],tag:'new'}]},
+
+/* ---------- 本田 ---------- */
+{id:'honda-civic',b:'Honda',cn:'本田思域',n:'Civic',a:['思域','typer','type r','fk8','fl5','ek9','si'],s:'从经济小车到全球最受欢迎紧凑型车，已历十一代。',
+sp:[
+{n:'Civic Type R (EK9)',y:1997,e:2000,c:'EK9',x:['首款Type R，B16B 1.6L 185马力','手工平衡曲轴、抛光缸盖','前驱钢炮开山之作']},
+{n:'Civic Type R (EP3)',y:2001,e:2005,c:'EP3',x:['K20A 2.0L 200马力','英产三门版']},
+{n:'Civic Type R (FD2)',y:2007,e:2010,c:'FD2',x:['日规四门Type R，K20A 225马力']},
+{n:'Civic Type R (FK2)',y:2015,e:2017,c:'FK2',x:['首款涡轮Type R，K20C 310马力','纽北前驱车7分50秒']},
+{n:'Civic Type R (FK8)',y:2017,e:2021,c:'FK8',x:['320马力，纽北前驱纪录7分43秒8','Limited Edition限量600台']},
+{n:'Civic Type R (FL5)',y:2022,c:'FL5',x:['2.0T 330马力，仅6MT','2023年重夺纽北前驱纪录7分44秒881']}],
+g:[
+{y:1972,e:1979,c:'SB',n:'第一代',x:['CVCC低排放引擎，无需催化器达标','石油危机中凭省油崛起'],tag:'classic'},
+{y:1979,e:1983,c:'SL',n:'第二代',x:['车身增大','新增1.5L发动机']},
+{y:1983,e:1987,c:'AG',n:'第三代',x:['CRX运动版诞生','Si高性能版登场']},
+{y:1987,e:1991,c:'EF',n:'第四代 EF',x:['VTEC首次应用（EF9 SiR）','B16A红头160马力','双横臂后悬'],tag:'hot'},
+{y:1991,e:1995,c:'EG',n:'第五代 EG',x:['轻量化车身','EG6成为改装圣物'],tag:'hot'},
+{y:1995,e:2000,c:'EK',n:'第六代 EK',x:['EK9 Type R诞生，B16B 185马力','车身刚性提升50%']},
+{y:2000,e:2005,c:'EP',n:'第七代 EP/EU',x:['两厢三厢不同平台','EP3 Type R搭K20A 200马力']},
+{y:2005,e:2011,c:'FD',n:'第八代 FD/FN',x:['双层仪表盘首现','FD2 Type R 225马力','国内八代思域神话']},
+{y:2011,e:2015,c:'FB',n:'第九代 FB',x:['Earth Dreams发动机','1.8L+CVT为主']},
+{y:2015,e:2021,c:'FC',n:'第十代 FC/FK',x:['1.5T地球梦涡轮','FK8 Type R纽北前驱纪录','溜背造型现象级爆款'],tag:'hot'},
+{y:2021,c:'FL',n:'第十一代 FL/FE',x:['回归简约设计','FL5 Type R 330马力6MT','e:HEV双电机混动'],tag:'new'}]},
+
+{id:'honda-accord',b:'Honda',cn:'本田雅阁',n:'Accord',a:['雅阁','euro r'],s:'日系中型轿车代表，北美市场常年畅销。',
+g:[
+{y:1976,e:1981,c:'1st',n:'第一代',x:['本田首款中型轿车','CVCC发动机'],tag:'classic'},
+{y:1981,e:1985,c:'2nd',n:'第二代',x:['首次在美国本土生产']},
+{y:1985,e:1989,c:'3rd',n:'第三代',x:['首推隐藏式大灯','双叉臂悬架']},
+{y:1989,e:1993,c:'4th',n:'第四代',x:['车身尺寸升级','全球年销破50万']},
+{y:1993,e:1997,c:'5th',n:'第五代',x:['VTEC全面应用','国内进口佳美对手']},
+{y:1997,e:2002,c:'6th',n:'第六代',x:['广汽本田国产起点','2.3L VTEC']},
+{y:2002,e:2007,c:'7th',n:'第七代',x:['国内第七代雅阁热销','3.0L V6']},
+{y:2007,e:2012,c:'8th',n:'第八代',x:['尺寸逼近C级','3.5L V6 VCM变缸']},
+{y:2012,e:2017,c:'9th',n:'第九代',x:['地球梦直喷','首推i-MMD混动']},
+{y:2017,e:2022,c:'10th',n:'第十代',x:['1.5T+CVT主力','溜背轿跑造型','i-MMD油耗标杆'],tag:'hot'},
+{y:2022,c:'11th',n:'第十一代',x:['全新设计语言','e:PHEV插混版（中国）','Honda SENSING 360'],tag:'new'}]},
+
+{id:'honda-crv',b:'Honda',cn:'本田CR-V',n:'CR-V',a:['crv','思威'],s:'全球最畅销的紧凑型SUV之一。',
+g:[
+{y:1995,e:2001,c:'1st',n:'第一代',x:['基于思域平台','开创紧凑SUV品类'],tag:'classic'},
+{y:2001,e:2006,c:'2nd',n:'第二代',x:['尺寸放大','国内东风本田国产']},
+{y:2006,e:2011,c:'3rd',n:'第三代',x:['造型更城市化','全球年销超50万']},
+{y:2011,e:2016,c:'4th',n:'第四代',x:['地球梦直喷','首次提供混动（海外）']},
+{y:2016,e:2021,c:'5th',n:'第五代',x:['1.5T涡轮','i-MMD混动国产','七座版']},
+{y:2021,c:'6th',n:'第六代',x:['全新架构','e:HEV/e:PHEV双混动','Honda SENSING 360'],tag:'new'}]},
+
+{id:'honda-nsx',b:'Honda',cn:'本田NSX',n:'NSX',a:['nsx','东瀛法拉利'],s:'日本首款真正意义上的中置引擎超跑。',
+sp:[
+{n:'NSX-R (NA1)',y:1992,e:1995,c:'NA1',x:['减重120kg，取消空调与隔音','Senna参与纽北调校']},
+{n:'NSX Type S',y:2022,c:'NC1',x:['600马力，限量350台','第二代NSX谢幕之作']}],
+g:[
+{y:1990,e:2005,c:'NA1',n:'第一代',x:['全铝车身，Senna参与调校','3.0L V6 VTEC','东瀛法拉利之名'],tag:'classic'},
+{y:2016,e:2022,c:'NC1',n:'第二代',x:['3.5T V6+三电机混动','Sport Hybrid SH-AWD','2022年Type S收官'],tag:'hot'}]},
+
+{id:'honda-fit',b:'Honda',cn:'本田飞度',n:'Fit',a:['飞度','jazz','gk5'],s:'小型车空间魔术师，GK5改装文化图腾。',
+g:[
+{y:2001,e:2007,c:'GD',n:'第一代',x:['全球最省油小车之一','魔术座椅'],tag:'classic'},
+{y:2007,e:2013,c:'GE',n:'第二代',x:['i-VTEC 1.5L','国内锋范姊妹车']},
+{y:2013,e:2020,c:'GK',n:'第三代 GK5',x:['1.5L地球梦131马力','改装圈"GK5"神车'],tag:'hot'},
+{y:2020,c:'GR',n:'第四代',x:['1.5L i-MMD混动','国内版本取消混动','造型争议较大'],tag:'new'}]},
+
+/* ---------- 日产 ---------- */
+{id:'nissan-gtr',b:'Nissan',cn:'日产GT-R',n:'GT-R',a:['gtr','战神','r32','r34','r35','skyline','nismo'],s:'东瀛战神，从Skyline到独立车系，日本性能车图腾。',
+sp:[
+{n:'GT-R N1',y:1991,e:1993,c:'R32',x:['无空调无音响的赛事基础版','仅约120台']},
+{n:'GT-R V-Spec II Nür',y:2002,c:'R34',x:['Nürburgring特别版，仅718台','N1引擎与碳纤维尾翼']},
+{n:'GT-R NISMO',y:2014,e:2024,c:'R35',x:['3.8T V6 600马力','GT3赛用涡轮与碳纤维件']},
+{n:'GT-R50 by Italdesign',y:2020,c:'R35',x:['纪念GT-R 50周年','限量50台']}],
+g:[
+{y:1969,e:1972,c:'PGC10',n:'初代 Skyline GT-R',x:['S20直六DOHC 160马力','赛事50连胜传奇','GT-R之名由此确立'],tag:'classic'},
+{y:1973,e:1973,c:'KPGC110',n:'二代 Skyline GT-R',x:['仅生产197辆','石油危机致停产','极度稀有']},
+{y:1989,e:1994,c:'R32',n:'R32 BNR32',x:['RB26DETT双涡轮直六','ATTESA E-TS四驱','哥斯拉绰号由此而来'],tag:'hot'},
+{y:1995,e:1998,c:'R33',n:'R33 BCNR33',x:['轴距加长','纽北量产车7分59秒']},
+{y:1999,e:2002,c:'R34',n:'R34 BNR34',x:['最后一代Skyline GT-R','首配多功能MFD屏','Nur版N1引擎'],tag:'hot'},
+{y:2007,e:2025,c:'R35',n:'R35',x:['VR38DETT 3.8T V6','NISMO版600马力','持续进化18年后于2025年停产'],tag:'new'}]},
+
+{id:'nissan-z',b:'Nissan',cn:'日产Z',n:'Z',a:['370z','350z','240z','fairlady','淑女','nismo'],s:'日系平价跑车的常青树，从240Z到RZ34。',
+sp:[
+{n:'Fairlady Z432',y:1969,c:'S30',x:['搭载GT-R同款S20直六','仅420台，收藏级']},
+{n:'NISMO 370Z',y:2014,c:'Z34',x:['NISMO调校，350马力']}],
+g:[
+{y:1969,e:1978,c:'S30',n:'240Z',x:['2.4L直六151马力','美国跑车市场颠覆者'],tag:'classic'},
+{y:1978,e:1983,c:'S130',n:'280ZX',x:['首推涡轮增压','豪华取向']},
+{y:1983,e:1989,c:'Z31',n:'300ZX',x:['首搭V6','跳灯设计']},
+{y:1989,e:2000,c:'Z32',n:'300ZX',x:['双涡轮V6 300马力','四轮转向'],tag:'hot'},
+{y:2002,e:2009,c:'Z33',n:'350Z',x:['VQ35 3.5L V6','《速度与激情3》主角车']},
+{y:2009,e:2021,c:'Z34',n:'370Z',x:['VQ37VHR 3.7L 332马力','生产12年']},
+{y:2021,c:'RZ34',n:'Z (RZ34)',x:['3.0T V6 400马力','6MT保留','复古致敬240Z'],tag:'new'}]},
+
+{id:'nissan-sylphy',b:'Nissan',cn:'日产轩逸',n:'Sylphy',a:['轩逸','sentra'],s:'中国轿车销量冠军常客，网约车与家轿双霸主。',
+g:[
+{y:2006,e:2012,c:'G11',n:'第一代',x:['基于Tiida平台三厢版','1.6L+4AT'],tag:'classic'},
+{y:2012,e:2019,c:'B17',n:'第二代',x:['轴距2700mm，空间越级','1.6L+CVT'],tag:'hot'},
+{y:2019,e:2024,c:'B18',n:'第三代（第14代）',x:['V-Motion 2.0设计','1.6L第三代HR16','e-POWER增程版后续加入'],tag:'hot'},
+{y:2024,c:'B18.2',n:'中期改款',t:'fl',x:['前脸与内饰更新','超混电驱e-POWER'],tag:'new'}]},
+
+{id:'nissan-leaf',b:'Nissan',cn:'日产聆风',n:'Leaf',a:['leaf','聆风'],s:'全球首款大规模普及的纯电家用车。',
+g:[
+{y:2010,e:2017,c:'ZE0',n:'第一代',x:['全球累计销量超30万','续航仅175km'],tag:'classic'},
+{y:2017,e:2025,c:'ZE1',n:'第二代',x:['续航提升至400km级','e-Pedal单踏板']},
+{y:2025,c:'ZE2',n:'第三代',x:['转为跨界SUV形态','与雷诺共享平台','NACS充电接口（北美）'],tag:'new'}]},
+
+/* ---------- 马自达 ---------- */
+{id:'mazda-mx5',b:'Mazda',cn:'马自达MX-5',n:'MX-5',a:['mx5','miata','roadster'],s:'全球销量最高的双座敞篷跑车，纯粹驾驶乐趣化身。',
+g:[
+{y:1989,e:1997,c:'NA',n:'第一代 NA',x:['复兴英式轻量化敞篷跑车','弹出式大灯','车重仅940kg'],tag:'classic'},
+{y:1998,e:2005,c:'NB',n:'第二代 NB',x:['取消弹出式大灯','车身刚性提升22%','Mazdaspeed涡轮版']},
+{y:2005,e:2015,c:'NC',n:'第三代 NC',x:['尺寸放大','首推电动硬顶PRHT']},
+{y:2015,e:2024,c:'ND',n:'第四代 ND',x:['SKYACTIV技术，车重约1000kg','RF折叠硬顶版','吉尼斯最畅销双座敞篷纪录'],tag:'new'},
+{y:2024,c:'ND3',n:'第四代改款',t:'fl',x:['KINEMATIC新悬架','内饰与车机更新']}]},
+
+{id:'mazda-rx7',b:'Mazda',cn:'马自达RX-7',n:'RX-7',a:['rx7','转子','fd3s','fc3s','spirit r'],s:'转子发动机的巅峰之作。',
+sp:[{n:'RX-7 Spirit R',y:2002,c:'FD3S',x:['最终限量版，共1504台','BBS轮毂与专属内饰']}],
+g:[
+{y:1978,e:1985,c:'SA22C',n:'第一代',x:['首搭12A转子发动机','跳灯设计'],tag:'classic'},
+{y:1985,e:1992,c:'FC3S',n:'第二代',x:['13B涡轮增压','《头文字D》高桥凉介座驾'],tag:'hot'},
+{y:1992,e:2002,c:'FD3S',n:'第三代',x:['13B-REW双涡轮280马力','极致轻量化与配重','转子绝唱'],tag:'hot'}]},
+
+{id:'mazda-3',b:'Mazda',cn:'马自达3',n:'Mazda3',a:['马自达3','axela','昂克赛拉'],s:'创驰蓝天首发车系，操控与设计见长。',
+g:[
+{y:2003,e:2008,c:'BK',n:'第一代',x:['与福克斯共平台','2.0L MZR'],tag:'classic'},
+{y:2008,e:2013,c:'BL',n:'第二代',x:['微笑前脸','2.0L/2.5L']},
+{y:2013,e:2019,c:'BM',n:'第三代 昂克赛拉',x:['魂动设计+创驰蓝天','1.5L/2.0L Skyactiv-G'],tag:'hot'},
+{y:2019,c:'BP',n:'第四代',x:['SKYACTIV-X压燃发动机','扭力梁后悬争议','2.0L/2.5L自吸坚持'],tag:'new'}]},
+
+/* ---------- 斯巴鲁 ---------- */
+{id:'subaru-wrx',b:'Subaru',cn:'斯巴鲁WRX',n:'WRX',a:['wrx','sti','翼豹','impreza','22b','s209'],s:'水平对置+对称四驱的拉力传奇。',
+sp:[
+{n:'22B STI',y:1998,c:'GC8',x:['2.2L EJ22涡轮280马力','宽体+拉力涂装，限量400台','纪念WRC三连冠']},
+{n:'WRX STI S209',y:2019,c:'VA',x:['美规限量209台，341马力','STI史上最强原厂WRX']}],
+g:[
+{y:1992,e:2000,c:'GC',n:'第一代 GC/GF',x:['EJ20涡轮水平对置','22B STI限量版280马力','WRC三连冠'],tag:'classic'},
+{y:2000,e:2007,c:'GD',n:'第二代 GD/GG',x:['圆灯/鲶鱼脸','DCCD驾驶员可控中差','不等长排气标志声浪']},
+{y:2007,e:2014,c:'GR',n:'第三代 GR/GV',x:['掀背与三厢同推','2.5L EJ255/EJ257']},
+{y:2014,e:2021,c:'VA',n:'第四代 VA',x:['WRX脱离Impreza独立','FA20DIT 268马力','STI沿用EJ257 305马力']},
+{y:2021,c:'VB',n:'第五代 VB',x:['SGP平台，FA24 2.4T 271马力','取消STI版本引粉丝不满','11.6英寸纵置大屏'],tag:'new'}]},
+
+{id:'subaru-brz',b:'Subaru',cn:'斯巴鲁BRZ',n:'BRZ',a:['brz'],s:'与丰田86同平台，后驱自吸小跑车。',
+g:[
+{y:2012,e:2021,c:'ZC6',n:'第一代',x:['FA20 2.0L水平对置','后驱+6MT'],tag:'classic'},
+{y:2021,c:'ZD8',n:'第二代',x:['FA24 2.4L 228马力','车身刚性提升60%'],tag:'new'}]},
+
+/* ---------- 三菱 ---------- */
+{id:'mitsubishi-evo',b:'Mitsubishi',cn:'三菱Lancer Evolution',n:'Lancer Evolution',a:['evo','lancer','4g63','fq400'],s:'拉力赛基因的街道战神，WRX的永恒对手。',
+sp:[
+{n:'Evo VI Tommi Mäkinen Edition',y:2000,e:2001,c:'CP9A',x:['纪念四连冠车手','白红拉花，限量约3000台']},
+{n:'Evo X FQ-440 MR',y:2015,c:'CZ4A',x:['440马力，英国限量40台','Evo车系绝唱']}],
+g:[
+{y:1992,e:1994,c:'CD9A',n:'Evo I',x:['4G63涡轮2.0L 250马力','限量2500辆迅速售罄'],tag:'classic'},
+{y:1994,e:1995,c:'CE9A',n:'Evo II',x:['动力提升至260马力','底盘优化']},
+{y:1995,e:1996,c:'CE9A',n:'Evo III',x:['270马力','大型尾翼空力套件']},
+{y:1996,e:1998,c:'CN9A',n:'Evo IV',x:['280马力自主上限','首搭AYC主动偏航控制']},
+{y:1998,e:1999,c:'CP9A',n:'Evo V',x:['WRC冠军战车','宽体设计']},
+{y:1999,e:2001,c:'CP9A',n:'Evo VI',x:['TME Makinen纪念版','Tommi Makinen四连冠']},
+{y:2001,e:2003,c:'CT9A',n:'Evo VII',x:['全新Lancer平台','ACD主动中央差速器']},
+{y:2003,e:2005,c:'CT9A',n:'Evo VIII',x:['Super AYC','MR版6速手动']},
+{y:2005,e:2007,c:'CT9A',n:'Evo IX',x:['MIVEC可变气门正时','MR版最终进化'],tag:'hot'},
+{y:2007,e:2016,c:'CZ4A',n:'Evo X',x:['4B11涡轮取代4G63','SST双离合','S-AWC超级四驱','Final Edition谢幕'],tag:'hot'}]},
+
+{id:'mitsubishi-outlander',b:'Mitsubishi',cn:'三菱欧蓝德',n:'Outlander',a:['欧蓝德'],s:'三菱销量支柱，PHEV版本欧洲畅销。',
+g:[
+{y:2001,e:2005,c:'CU',n:'第一代',x:['承载式SUV','2.0L/2.4L'],tag:'classic'},
+{y:2005,e:2012,c:'CW',n:'第二代',x:['2.4L MIVEC','国内国产起点']},
+{y:2012,e:2021,c:'GF',n:'第三代',x:['PHEV版本欧洲热销','2.0L/2.4L'],tag:'hot'},
+{y:2021,c:'GN',n:'第四代',x:['与日产奇骏共平台','PHEV双电机四驱','2.5L+CVT'],tag:'new'}]},
+
+/* ---------- 雷克萨斯 ---------- */
+{id:'lexus-ls',b:'Lexus',cn:'雷克萨斯LS',n:'LS',a:['ls','ls400','凌志'],s:'日系挑战德系豪华的第一次成功尝试。',
+g:[
+{y:1989,e:1994,c:'XF10',n:'第一代 LS400',x:['香槟杯广告震惊业界','4.0L V8极致静谧','重新定义豪华标准'],tag:'classic'},
+{y:1994,e:2000,c:'XF20',n:'第二代',x:['尺寸放大','首配空气悬架']},
+{y:2000,e:2006,c:'XF30',n:'第三代',x:['4.3L V8','首获J.D.Power可靠性冠军']},
+{y:2006,e:2017,c:'XF40',n:'第四代',x:['LS600h V8混动','长轴距版']},
+{y:2017,c:'XF50',n:'第五代',x:['3.5T V6 / 3.5混动','切子玻璃内饰工艺','GA-L后驱平台'],tag:'new'}]},
+
+{id:'lexus-rx',b:'Lexus',cn:'雷克萨斯RX',n:'RX',a:['rx','rx350','rx450h'],s:'雷克萨斯销量支柱，豪华SUV混动先行者。',
+g:[
+{y:1998,e:2003,c:'XU10',n:'第一代',x:['豪华城市SUV开创者','3.0L V6'],tag:'classic'},
+{y:2003,e:2008,c:'XU30',n:'第二代',x:['首推RX400h混动','全球首款豪华混动SUV'],tag:'hot'},
+{y:2008,e:2015,c:'AL10',n:'第三代',x:['纺锤形格栅确立','RX450h混动']},
+{y:2015,e:2022,c:'AL20',n:'第四代',x:['RX450hL七座加长','F SPORT套件'],tag:'hot'},
+{y:2022,c:'AL30',n:'第五代',x:['全系混动化','RX500h 2.4T混动','取消V6'],tag:'new'}]},
+
+/* ---------- 铃木 ---------- */
+{id:'suzuki-jimny',b:'Suzuki',cn:'铃木吉姆尼',n:'Jimny',a:['吉姆尼','jimny'],s:'小型硬派越野传奇，梯形车架+分时四驱。',
+g:[
+{y:1970,e:1981,c:'LJ',n:'第一代',x:['550cc轻型越野车','铃木首款四驱'],tag:'classic'},
+{y:1981,e:1998,c:'SJ',n:'第二代',x:['1.3L全球销售','越野入门标杆']},
+{y:1998,e:2018,c:'JB23',n:'第三代',x:['梯形车架+硬轴','生产20年经久不衰']},
+{y:2018,c:'JB64',n:'第四代',x:['复古方正设计','1.5L K15B','分时四驱+低速四驱','全球一车难求'],tag:'new'}]},
+
+{id:'suzuki-swift',b:'Suzuki',cn:'铃木雨燕',n:'Swift',a:['雨燕','swift'],s:'轻量化小车代表，Swift Sport自吸钢炮绝唱。',
+sp:[{n:'Swift Sport',y:2017,e:2021,c:'ZC33S',x:['1.4T轻混140马力','车重仅970kg']}],
+g:[
+{y:1983,e:1988,c:'SA',n:'第一代',x:['1.0L三缸','全球小型车战略起点'],tag:'classic'},
+{y:1988,e:2000,c:'SF',n:'第二代',x:['1.3L四缸','欧洲市场突破']},
+{y:2000,e:2004,c:'HT',n:'第三代',x:['圆润造型','全球累计破百万']},
+{y:2004,e:2010,c:'ZC',n:'第四代',x:['国内长安铃木国产','1.5L VVT']},
+{y:2010,e:2016,c:'ZC72',n:'第五代',x:['1.2L双喷','轻量化车身'],tag:'hot'},
+{y:2016,c:'ZC83',n:'第六代',x:['HEARTECT平台','1.2L轻混/1.4T Sport'],tag:'new'}]},
+
+/* ---------- 福特 ---------- */
+{id:'ford-mustang',b:'Ford',cn:'福特Mustang',n:'Mustang',a:['mustang','野马','shelby','gt500','s650','boss','gtd'],s:'美国肌肉车代名词，Pony Car品类开创者。',
+sp:[
+{n:'Shelby GT350',y:1965,e:1966,c:'1st',x:['289 V8，为Trans-Am认证而生']},
+{n:'Boss 302',y:1969,e:1970,c:'1st',x:['为Trans-Am赛事打造的302 V8']},
+{n:'Shelby GT350R',y:2016,e:2020,c:'S550',x:['5.2L平面曲轴Voodoo 526马力','碳纤维轮毂']},
+{n:'Shelby GT500',y:2020,e:2022,c:'S550',x:['5.2L机械增压760马力','7速双离合']},
+{n:'Mustang GTD',y:2025,c:'S650',x:['5.2L机增815马力','主动尾翼+推杆后悬','目标纽北7分内']}],
+g:[
+{y:1964,e:1973,c:'1st',n:'第一代',x:['上市首日订单2.2万辆','创立Pony Car市场','Shelby GT350/GT500传奇'],tag:'classic'},
+{y:1974,e:1978,c:'2nd',n:'Mustang II',x:['石油危机大幅缩小','基于Pinto平台']},
+{y:1979,e:1993,c:'Fox',n:'Fox Body',x:['轻量化Fox平台','5.0L V8回归','改装文化宠儿'],tag:'hot'},
+{y:1994,e:2004,c:'SN95',n:'SN-95',x:['New Edge设计','Cobra R 385马力','Terminator机械增压390马力']},
+{y:2005,e:2014,c:'S197',n:'S-197',x:['致敬初代复古设计','Shelby GT500 662马力','2011换装5.0 Coyote V8']},
+{y:2014,e:2023,c:'S550',n:'S-550',x:['首次独立后悬架','2.3T EcoBoost四缸版','GT350平面曲轴V8','首次全球右舵销售']},
+{y:2023,c:'S650',n:'S-650',x:['5.0L Coyote V8保留','Dark Horse 500马力','GTD赛道版815马力','电子漂移制动'],tag:'new'}]},
+
+{id:'ford-f150',b:'Ford',cn:'福特F-150',n:'F-150',a:['f150','猛禽','raptor','lightning'],s:'美国连续47年最畅销车型，皮卡文化图腾。',
+sp:[
+{n:'F-150 Raptor',y:2021,c:'P702',x:['3.5T V6双涡轮450马力','Fox减震器']},
+{n:'F-150 Lightning',y:2022,c:'P702',x:['双电机580马力','纯电皮卡先驱']}],
+g:[
+{y:1948,e:1966,c:'F1',n:'第一代',x:['福特战后首款皮卡','平头V8'],tag:'classic'},
+{y:1967,e:1979,c:'F5',n:'第五代',x:['Ranger前身','福特皮卡风格确立']},
+{y:1980,e:1996,c:'F8',n:'第八—九代',x:['空气动力学转型','1996年连续销冠纪录起点'],tag:'hot'},
+{y:1996,e:2004,c:'F10',n:'第十代',x:['"史上最畅销车"认证','Harley-Davidson版']},
+{y:2004,e:2008,c:'F11',n:'第十一代',x:['SV True Blue与Harley Davidson版']},
+{y:2009,e:2014,c:'F12',n:'第十二代',x:['3.5T EcoBoost首发','SV车型下线']},
+{y:2015,e:2021,c:'F13',n:'第十三代',x:['全铝车身减重320kg','Raptor 450马力'],tag:'hot'},
+{y:2021,c:'F14',n:'第十四代',x:['全混合动力版本','Lightning纯电版','Pro Power Onboard'],tag:'new'}]},
+
+{id:'ford-explorer',b:'Ford',cn:'福特探险者',n:'Explorer',a:['explorer','探险者'],s:'美国SUV普及推手，警车主力。',
+g:[
+{y:1990,e:1994,c:'UN46',n:'第一代',x:['非承载后驱','SUV成瘾起点'],tag:'classic'},
+{y:2010,e:2019,c:'U502',n:'第五代',x:['2.3T/3.5T','国内进口'],tag:'hot'},
+{y:2019,c:'U625',n:'第六代',x:['后驱CD6平台','国产探险者','ST 400马力'],tag:'new'}]},
+
+{id:'ford-ranger',b:'Ford',cn:'福特Ranger',n:'Ranger',a:['ranger'],s:'全球中型皮卡，Raptor版称霸。',
+sp:[{n:'Ranger Raptor',y:2022,c:'P703',x:['3.0T V6双涡轮392马力','Fox减震']}],
+g:[
+{y:1983,e:2011,c:'T6',n:'第一—三代',x:['北美与全球分线'],tag:'classic'},
+{y:2011,e:2022,c:'T6',n:'T6 一代',x:['全球统一平台','国内2023年引进']},
+{y:2022,c:'P703',n:'T6.2',x:['V6柴油3.0T','Raptor版','国内江铃福特国产'],tag:'new'}]},
+
+{id:'ford-bronco',b:'Ford',cn:'福特Bronco',n:'Bronco',a:['bronco','烈马'],s:'与牧马人正面竞争的越野车，停产24年后复活。',
+g:[
+{y:1966,e:1977,c:'G1',n:'第一代',x:['美国首款SUV定义者','可拆硬顶'],tag:'classic'},
+{y:1978,e:1996,c:'G4',n:'第四—五代',x:['尺寸放大','1996年停产']},
+{y:2021,c:'U725',n:'第六代',x:['非承载车身+三把锁','2.7T V6与2.3T','Sasquatch越野套件','国内烈马入华'],tag:'new'}]},
+
+/* ---------- 雪佛兰 ---------- */
+{id:'chevy-corvette',b:'Chevrolet',cn:'雪佛兰克尔维特',n:'Corvette',a:['corvette','克尔维特','c8','z06','zr1'],s:'美国跑车名片，C8实现中置引擎历史性转变。',
+sp:[
+{n:'Z06',y:2006,e:2013,c:'C6',x:['LS7 7.0L自吸505马力','铝合金车架']},
+{n:'ZR1',y:2019,c:'C7',x:['LT5 6.2L 755马力']},
+{n:'Z06',y:2023,c:'C8',x:['5.5L平面曲轴LT6 670马力','8500转红线']},
+{n:'ZR1',y:2025,c:'C8',x:['5.5T双涡轮1064马力','极速超375km/h']}],
+g:[
+{y:1953,e:1962,c:'C1',n:'C1',x:['美国首款量产跑车','玻璃纤维车身','1957年燃油喷射V8'],tag:'classic'},
+{y:1963,e:1967,c:'C2',n:'C2 Sting Ray',x:['经典分体后窗','全新独立后悬','L88 427赛道版'],tag:'hot'},
+{y:1968,e:1982,c:'C3',n:'C3',x:['可乐瓶曲线造型','T-Top可拆车顶','生产15年']},
+{y:1984,e:1996,c:'C4',n:'C4',x:['铝合金底盘','ZR-1 LT5 DOHC 375马力']},
+{y:1997,e:2004,c:'C5',n:'C5',x:['LS1 5.7L 345马力','Z06轻量化','勒芒24小时冠军']},
+{y:2005,e:2013,c:'C6',n:'C6',x:['Z06 LS7 7.0L 505马力','ZR1 LS9机增638马力','磁流变悬架首现']},
+{y:2014,e:2019,c:'C7',n:'C7',x:['Z06 650马力','ZR1 LT5 755马力','最后一代前置引擎'],tag:'hot'},
+{y:2020,c:'C8',n:'C8',x:['历史性转为中置引擎','Z06 5.5L平面曲轴V8 670马力','E-Ray混动四驱','ZR1突破1000马力'],tag:'new'}]},
+
+{id:'chevy-camaro',b:'Chevrolet',cn:'雪佛兰科迈罗',n:'Camaro',a:['camaro','科迈罗','大黄蜂','zl1'],s:'通用对抗野马的肌肉车，《变形金刚》大黄蜂。',
+sp:[{n:'Camaro ZL1 1LE',y:2018,c:'6th',x:['赛道套件，650马力','纽北7分16秒']}],
+g:[
+{y:1967,e:1969,c:'1st',n:'第一代',x:['对标Mustang而生','SS 396 / Z/28'],tag:'classic'},
+{y:1970,e:1981,c:'2nd',n:'第二代',x:['车身放大','石油危机动力缩水']},
+{y:1982,e:1992,c:'3rd',n:'第三代',x:['首配电喷','IROC-Z']},
+{y:1993,e:2002,c:'4th',n:'第四代',x:['SS 5.7L LT1','2002年一度停产']},
+{y:2009,e:2015,c:'5th',n:'第五代',x:['电影大黄蜂带火','ZL1 580马力']},
+{y:2016,e:2024,c:'6th',n:'第六代',x:['Alpha平台轻量化','ZL1 1LE赛道套件','2024年停产'],tag:'hot'}]},
+
+/* ---------- 特斯拉 ---------- */
+{id:'tesla-model3',b:'Tesla',cn:'特斯拉Model 3',n:'Model 3',a:['model3','毛豆3'],s:'特斯拉首款走量车型，开启电动车普及时代。',
+g:[
+{y:2017,e:2023,c:'1st',n:'第一代',x:['极简内饰仅一块中控屏','50万预订创纪录','上海工厂国产'],tag:'classic'},
+{y:2023,c:'Highland',n:'焕新版',x:['前后灯组全新设计','后排8英寸屏','取消换挡拨杆','NVH大幅改善'],tag:'new'}]},
+
+{id:'tesla-modely',b:'Tesla',cn:'特斯拉Model Y',n:'Model Y',a:['modely','毛豆y','juniper'],s:'2023年全球单一车型销量冠军。',
+g:[
+{y:2020,e:2025,c:'1st',n:'第一代',x:['基于Model 3平台','一体化压铸后底板','热泵空调'],tag:'classic'},
+{y:2025,c:'Juniper',n:'焕新版',x:['全新前后灯带设计','后排8英寸屏','悬架与隔音优化','长续航版续航提升'],tag:'new'}]},
+
+{id:'tesla-models',b:'Tesla',cn:'特斯拉Model S',n:'Model S',a:['models','plaid'],s:'让电动车真正进入豪华车讨论区间的车型。',
+g:[
+{y:2012,e:2016,c:'1st',n:'第一代',x:['17英寸竖屏定义交互','续航突破400km'],tag:'classic'},
+{y:2016,e:2021,c:'Facelift',n:'中期改款',t:'fl',x:['前脸取消仿格栅','新增P100D狂暴模式']},
+{y:2021,c:'Plaid',n:'Plaid',x:['三电机1020马力','轭式方向盘','0-100km/h约2.1秒'],tag:'new'}]},
+
+/* ---------- Jeep / 道奇 ---------- */
+{id:'jeep-wrangler',b:'Jeep',cn:'Jeep牧马人',n:'Wrangler',a:['牧马人','wrangler','rubicon','撒哈拉','392'],s:'越野精神化身，从二战走来的自由象征。',
+sp:[
+{n:'Rubicon 392',y:2021,c:'JL',x:['6.4L HEMI V8 470马力','4.5秒破百的硬派越野']},
+{n:'Wrangler 4xe',y:2021,c:'JL',x:['2.0T插混，综合375马力','纯电续航约35km']}],
+g:[
+{y:1987,e:1995,c:'YJ',n:'YJ',x:['首次使用Wrangler名称','方形大灯（争议）','4.0L直六引入'],tag:'classic'},
+{y:1996,e:2006,c:'TJ',n:'TJ',x:['回归圆形大灯','螺旋弹簧取代钢板弹簧','Rubicon版本诞生'],tag:'hot'},
+{y:2006,e:2018,c:'JK',n:'JK',x:['首次四门版Unlimited','3.6L Pentastar V6','全球销量爆发']},
+{y:2018,c:'JL',n:'JL',x:['铝合金车身减重','2.0T+8AT / 3.6L+48V','4xe插混版','Rubicon 392 V8'],tag:'new'}]},
+
+{id:'jeep-grand',b:'Jeep',cn:'Jeep大切诺基',n:'Grand Cherokee',a:['大切诺基','大切'],s:'Jeep高端线支柱，4xe插混版本美SUV销量前列。',
+sp:[{n:'Grand Cherokee Trackhawk',y:2018,e:2021,c:'WK2',x:['6.2T Hellcat 707马力','最快量产SUV之一']}],
+g:[
+{y:1992,e:1998,c:'ZJ',n:'第一代',x:['切诺基平台升级','5.2L V8'],tag:'classic'},
+{y:1999,e:2004,c:'WJ',n:'第二代',x:['4.7L V8','Quadra-Drive II']},
+{y:2005,e:2010,c:'WK',n:'第三代',x:['SRT8 420马力','越野与公路兼顾'],tag:'hot'},
+{y:2011,e:2021,c:'WK2',n:'第四代',x:['Trackhawk 707马力','空气悬架']},
+{y:2021,c:'WL',n:'第五代',x:['4xe插混375马力','三排L版','10.1英寸双屏'],tag:'new'}]},
+
+{id:'dodge-challenger',b:'Dodge',cn:'道奇挑战者',n:'Challenger',a:['挑战者','hellcat','demon'],s:'最后的纯正美式肌肉车，2023年谢幕。',
+sp:[
+{n:'SRT Demon',y:2018,c:'LC',x:['840马力，可用100号汽油','量产车最快四分之一英里纪录']},
+{n:'SRT Demon 170',y:2023,c:'LC',x:['1025马力，1.66秒破百','车系最终谢幕之作']}],
+g:[
+{y:1970,e:1974,c:'1st',n:'第一代',x:['肌肉车黄金时代','426 HEMI V8','《粉身碎骨》追车经典'],tag:'classic'},
+{y:1978,e:1983,c:'2nd',n:'第二代',x:['基于三菱平台','尺寸大幅缩小']},
+{y:2008,e:2023,c:'LC',n:'第三代',x:['SRT Hellcat 717马力','Demon 170 1025马力','2023年停产，电动Charger接棒'],tag:'hot'}]},
+
+/* ---------- 现代 / 起亚 ---------- */
+{id:'hyundai-ioniq5',b:'Hyundai',cn:'现代Ioniq 5',n:'Ioniq 5',a:['ioniq5','艾尼氪5'],s:'E-GMP平台首作，800V快充普及者。',
+sp:[{n:'Ioniq 5 N',y:2024,c:'NE',x:['双电机641马力','N Drift与N e-Shift模拟换挡','纽北耐力赛级散热']}],
+g:[
+{y:2021,e:2024,c:'NE',n:'第一代',x:['E-GMP 800V平台','18分钟10-80%','像素灯设计语言'],tag:'classic'},
+{y:2024,c:'NE.2',n:'中期改款',t:'fl',x:['电池容量提升','内饰按键布局优化','N Line与N版本扩充'],tag:'new'}]},
+
+{id:'hyundai-elantra',b:'Hyundai',cn:'现代伊兰特',n:'Elantra',a:['伊兰特','领动','朗动'],s:'现代全球销量第一车系。',
+g:[
+{y:1990,e:1995,c:'J1',n:'第一代',x:['现代自研首款轿车'],tag:'classic'},
+{y:2000,e:2006,c:'XD',n:'第三代',x:['国内伊兰特国产热销','出租车主力'],tag:'hot'},
+{y:2015,e:2020,c:'AD',n:'第六代',x:['国内领动']},
+{y:2020,c:'CN7',n:'第七代',x:['参数化宝石设计','1.5L与1.4T','国内伊兰特'],tag:'new'}]},
+
+{id:'kia-ev6',b:'Kia',cn:'起亚EV6',n:'EV6',a:['ev6'],s:'起亚首款专用纯电平台车型。',
+sp:[{n:'EV6 GT',y:2022,c:'CV',x:['双电机585马力','3.5秒破百']}],
+g:[
+{y:2021,e:2024,c:'CV',n:'第一代',x:['E-GMP平台','GT版585马力','800V快充'],tag:'classic'},
+{y:2024,c:'CV.2',n:'中期改款',t:'fl',x:['前后灯组更新','84kWh电池','GT版本功率提升'],tag:'new'}]},
+
+{id:'kia-sportage',b:'Kia',cn:'起亚狮跑',n:'Sportage',a:['sportage','狮跑','智跑'],s:'起亚全球最畅销SUV。',
+g:[
+{y:1993,e:2004,c:'NB',n:'第一代',x:['非承载车身','国内狮跑'],tag:'classic'},
+{y:2015,e:2021,c:'QL',n:'第四代',x:['国内智跑与KX5'],tag:'hot'},
+{y:2021,c:'NQ5',n:'第五代',x:['N3平台','插混与混动','国内狮铂拓界'],tag:'new'}]},
+
+/* ---------- 比亚迪 ---------- */
+{id:'byd-han',b:'BYD',cn:'比亚迪汉',n:'汉',a:['汉ev','汉dm','汉l'],s:'刀片电池首发车型，比亚迪品牌向上的转折点。',
+g:[
+{y:2020,e:2023,c:'HC',n:'初代',x:['刀片电池首搭','汉EV四驱版加速狂暴','Dragon Face设计'],tag:'classic'},
+{y:2023,e:2025,c:'HC.2',n:'冠军版 / 荣耀版改款',t:'fl',x:['内饰与智驾升级','iTAC智能扭矩控制','价格大幅下探'],tag:'hot'},
+{y:2025,c:'汉L',n:'汉L',x:['e平台3.0 Evo','第二代刀片电池','800V高压平台','高阶智驾'],tag:'new'}]},
+
+{id:'byd-qinplus',b:'BYD',cn:'比亚迪秦PLUS',n:'秦PLUS',a:['秦','qinplus'],s:'国民级混动紧凑轿车，A级车销冠。',
+g:[
+{y:2021,e:2023,c:'DM-i',n:'DM-i 首发',x:['DM-i超级混动首发','亏电油耗3.8L','综合续航1245km'],tag:'classic'},
+{y:2023,e:2024,c:'冠军版',n:'冠军版',t:'fl',x:['价格下探至10万以内','油电同价引爆市场'],tag:'hot'},
+{y:2024,e:2025,c:'荣耀版',n:'荣耀版',t:'fl',x:['7.98万起引发行业价格战','EV版同步降价']},
+{y:2025,c:'智驾版',n:'智驾版',x:['DM 5.0第五代超级混动','天神之眼高阶智驾下放','综合续航超2000km'],tag:'new'}]},
+
+{id:'byd-songplus',b:'BYD',cn:'比亚迪宋PLUS',n:'宋PLUS',a:['宋','songplus'],s:'比亚迪海洋网最畅销紧凑SUV。',
+g:[
+{y:2021,e:2023,c:'DM-i',n:'DM-i 首发',x:['DM-i超级混动搭载','亏电油耗4.4L'],tag:'classic'},
+{y:2023,e:2024,c:'冠军版',n:'冠军版',t:'fl',x:['价格下探至15万级','月销突破4万'],tag:'hot'},
+{y:2024,e:2025,c:'荣耀版',n:'荣耀版',t:'fl',x:['进一步降价','EV版同步更新']},
+{y:2025,c:'智驾版',n:'智驾版',x:['天神之眼C高阶智驾','DM 5.0超级混动'],tag:'new'}]},
+
+{id:'byd-seal',b:'BYD',cn:'比亚迪海豹',n:'海豹',a:['seal'],s:'海洋网运动轿车，e平台3.0 CTB首发。',
+g:[
+{y:2022,e:2024,c:'CTB',n:'首发',x:['CTB电池车身一体化','四驱版加速凶悍','iTAC扭矩控制'],tag:'classic'},
+{y:2024,e:2025,c:'荣耀版',n:'荣耀版',t:'fl',x:['价格大幅下探','配置升级'],tag:'hot'},
+{y:2025,c:'智驾版',n:'智驾版',x:['天神之眼高阶智驾','城市NOA'],tag:'new'}]},
+
+{id:'byd-tang',b:'BYD',cn:'比亚迪唐',n:'唐',a:['唐dm','唐ev','tang'],s:'比亚迪王朝网旗舰SUV，542战略首发车型。',
+g:[
+{y:2015,e:2018,c:'S7',n:'第一代',x:['542战略：5秒破百','唐DM插混四驱'],tag:'classic'},
+{y:2018,e:2021,c:'S7.2',n:'第二代',x:['Dragon Face龙颜设计','旋转中控屏']},
+{y:2021,e:2024,c:'S7.3',n:'唐DM-i',x:['DM-i超级混动','亏电油耗5.3L']},
+{y:2024,c:'S7.4',n:'唐L',x:['e平台3.0 Evo','第二代刀片电池','云辇-C'],tag:'new'}]},
+
+{id:'byd-seagull',b:'BYD',cn:'比亚迪海鸥',n:'海鸥',a:['seagull'],s:'7万级纯电小车，上市即月销破4万。',
+g:[{y:2023,c:'EA1',n:'首发',x:['e平台3.0，续航305-405km','快充30分钟80%','月销长期破4万'],tag:'new'}]},
+
+{id:'byd-yuanplus',b:'BYD',cn:'比亚迪元PLUS',n:'Atto 3',a:['元plus','atto3','元'],s:'海外称Atto 3，欧洲东南亚畅销。',
+g:[{y:2022,c:'e3.0',n:'首发',x:['e平台3.0','刀片电池','海外Atto 3销冠'],tag:'new'}]},
+
+/* ---------- 新势力 ---------- */
+{id:'nio-et5',b:'NIO',cn:'蔚来ET5',n:'ET5',a:['et5','et5t','蔚来et5'],s:'蔚来走量中型轿车，换电体系入口。',
+g:[
+{y:2022,e:2023,c:'NT2.0',n:'首发',x:['NT2.0平台','可选75/100kWh电池'],tag:'classic'},
+{y:2023,e:2025,c:'ET5T',n:'ET5T 旅行版',t:'fl',x:['Touring旅行版上市','兼顾操控与装载'],tag:'hot'},
+{y:2025,c:'NT3',n:'改款',x:['150kWh半固态电池可选','智驾硬件升级','续航突破1000km'],tag:'new'}]},
+
+{id:'nio-es6',b:'NIO',cn:'蔚来ES6',n:'ES6',a:['es6','蔚来es6'],s:'蔚来销量基盘，二代平台主力。',
+g:[
+{y:2018,e:2022,c:'NT1',n:'第一代',x:['蔚来首款走量车型','换电体系入口'],tag:'classic'},
+{y:2022,c:'NT2',n:'第二代',x:['NT2.0平台，激光雷达','双电机四驱360kW','CDC动态悬架'],tag:'new'}]},
+
+{id:'xpeng-p7',b:'Xpeng',cn:'小鹏P7',n:'P7',a:['p7','p7i','p7+'],s:'小鹏旗舰智能轿车，城市NGP落地主力。',
+g:[
+{y:2020,e:2023,c:'P7',n:'首发',x:['XPILOT 3.0','续航706km'],tag:'classic'},
+{y:2023,e:2024,c:'P7i',n:'P7i 改款',t:'fl',x:['XNGP无图城市智驾','800V碳化硅平台'],tag:'hot'},
+{y:2024,e:2025,c:'P7+',n:'P7+',x:['全面换代，纯视觉智驾','AI鹰眼方案','空间大幅提升']},
+{y:2025,c:'P7+.2',n:'智驾升级',t:'fl',x:['XNGP全国开放','AI天玑5.0座舱'],tag:'new'}]},
+
+{id:'xpeng-g6',b:'Xpeng',cn:'小鹏G6',n:'G6',a:['g6','小鹏g6'],s:'扶摇架构首作，800V+城市NGP下探到20万级。',
+g:[{y:2023,c:'G6',n:'首发',x:['800V碳化硅平台','XNGP无图城市智驾','一体化压铸'],tag:'new'}]},
+
+{id:'li-l9',b:'Li Auto',cn:'理想L9',n:'L9',a:['l9','理想l9'],s:'旗舰六座增程SUV，五屏交互开创者。',
+g:[
+{y:2022,e:2024,c:'L9',n:'首发',x:['五屏交互','增程综合续航1315km','空气悬架'],tag:'classic'},
+{y:2024,e:2025,c:'L9.2',n:'改款',t:'fl',x:['城市NOA扩展','Mind GPT上车','座椅舒适性升级'],tag:'hot'},
+{y:2025,c:'L9.3',n:'智驾版',x:['AD Max端到端','全国无图NOA','双腔空悬标配'],tag:'new'}]},
+
+{id:'li-l6',b:'Li Auto',cn:'理想L6',n:'L6',a:['l6','理想l6'],s:'理想走量五座增程SUV。',
+g:[{y:2024,c:'L6',n:'首发',x:['增程综合续航1390km','24.98万起'],tag:'new'}]},
+
+{id:'zeekr-001',b:'Zeekr',cn:'极氪001',n:'001',a:['001','极氪001','fr'],s:'SEA浩瀚架构首作，高端猎装轿跑。',
+sp:[{n:'001 FR',y:2023,c:'001',x:['四电机1265马力','原地掉头','限量99台/月']}],
+g:[
+{y:2021,e:2023,c:'001',n:'首发',x:['SEA浩瀚架构','双电机544马力'],tag:'classic'},
+{y:2023,e:2024,c:'001.2',n:'年度改款',t:'fl',x:['麒麟电池续航破千公里','座舱芯片升级'],tag:'hot'},
+{y:2024,e:2025,c:'001.3',n:'全面焕新',x:['800V高压平台','内外饰重构','加速进入3秒级']},
+{y:2025,c:'001.4',n:'改款',t:'fl',x:['NZP全国开放','FR高性能限量版'],tag:'new'}]},
+
+{id:'zeekr-009',b:'Zeekr',cn:'极氪009',n:'009',a:['009','极氪009'],s:'纯电豪华MPV，四座光辉版。',
+g:[{y:2023,c:'SEA',n:'首发',x:['双电机400kW','麒麟电池续航822km','光辉版四座'],tag:'new'}]},
+
+{id:'aito-m9',b:'AITO',cn:'问界M9',n:'M9',a:['m9','问界m9'],s:'华为智选旗舰SUV，百万级配置下放。',
+g:[
+{y:2023,e:2024,c:'M9',n:'首发',x:['ADS 2.0 + 鸿蒙座舱4.0','投影巨幕、零重力座椅','月销破万'],tag:'classic'},
+{y:2024,c:'M9.2',n:'改款',x:['ADS 3.0端到端','鸿蒙座舱4.5','五座版补充'],tag:'new'}]},
+
+{id:'aito-m7',b:'AITO',cn:'问界M7',n:'M7',a:['m7','问界m7'],s:'华为智选车，鸿蒙座舱+ADS是核心卖点。',
+g:[
+{y:2022,e:2023,c:'M7',n:'初版',x:['首发鸿蒙座舱'],tag:'classic'},
+{y:2023,e:2024,c:'新M7',n:'新M7',x:['大改款，ADS 2.0','首月大定破10万','起售价下探'],tag:'hot'},
+{y:2024,e:2025,c:'M7 Ultra',n:'Ultra',t:'fl',x:['ADS 3.0','后排配置升级']},
+{y:2025,c:'M7.3',n:'智驾版',x:['ADS 3.3端到端','全国NCA','鸿蒙座舱5'],tag:'new'}]},
+
+{id:'xiaomi-su7',b:'Xiaomi',cn:'小米SU7',n:'SU7',a:['su7','小米su7','su7ultra'],s:'小米首款汽车，27分钟大定破5万。',
+g:[
+{y:2024,e:2025,c:'SU7',n:'首发',x:['自研超级电机','SU7 Max零百加速2.78秒','小米澎湃OS车机'],tag:'classic'},
+{y:2025,c:'SU7 Ultra',n:'SU7 Ultra',x:['三电机超1500马力','纽北最速四门量产车','赛道套件'],tag:'new'}]},
+
+{id:'xiaomi-yu7',b:'Xiaomi',cn:'小米YU7',n:'YU7',a:['yu7','小米yu7'],s:'小米首款SUV，延续SU7设计语言。',
+g:[{y:2025,c:'YU7',n:'首发',x:['中大型纯电SUV','双电机四驱高配','全系标配高阶智驾'],tag:'new'}]},
+
+/* ---------- 长城 / 五菱 / 吉利 / 长安 / 奇瑞 ---------- */
+{id:'gwm-tank300',b:'GWM',cn:'长城坦克300',n:'坦克300',a:['坦克300','tank300'],s:'国产硬派越野的破圈之作。',
+g:[
+{y:2020,e:2024,c:'T300',n:'首发',x:['非承载车身+三把锁','方盒子复古造型','一车难求'],tag:'classic'},
+{y:2024,c:'Hi4-T',n:'Hi4-T 插混版',t:'fl',x:['2.0T+电机插混四驱','越野工况油耗大幅下降'],tag:'new'}]},
+
+{id:'gwm-h6',b:'GWM',cn:'哈弗H6',n:'H6',a:['h6','哈弗h6'],s:'中国SUV销量神话，累计超百个月销冠。',
+g:[
+{y:2011,e:2017,c:'CHB',n:'第一代',x:['长城城市SUV转型起点','1.5T三菱发动机'],tag:'classic'},
+{y:2017,e:2020,c:'CHB.2',n:'第二代',x:['1.5GDIT+7DCT','月销一度破8万']},
+{y:2020,e:2024,c:'B06',n:'第三代',x:['柠檬平台，全铝引擎盖','2.0T与1.5T双动力'],tag:'hot'},
+{y:2024,c:'B06.2',n:'第四代',x:['Hi4插混可选','Coffee OS智能座舱'],tag:'new'}]},
+
+{id:'gwm-poer',b:'GWM',cn:'长城炮',n:'Poer',a:['长城炮','poer'],s:'国产皮卡销冠，乘用化开创者。',
+g:[
+{y:2019,e:2023,c:'P71',n:'初代',x:['乘用/商用/越野三版','2.0T汽油与柴油'],tag:'classic'},
+{y:2023,c:'P71.2',n:'山海炮 / 新款',x:['3.0T V6+9AT','山海炮越野版'],tag:'new'}]},
+
+{id:'wuling-miniev',b:'Wuling',cn:'五菱宏光MINIEV',n:'宏光MINIEV',a:['miniev','宏光mini'],s:'现象级微型电动车，把电动车价格打到3万级。',
+g:[
+{y:2020,e:2023,c:'MINI',n:'首发',x:['起售价不到3万','月销一度破5万','宏光MINI现象'],tag:'classic'},
+{y:2023,e:2025,c:'马卡龙',n:'马卡龙 / 三代',t:'fl',x:['内外饰精致化','续航提升至300km级']},
+{y:2025,c:'四门版',n:'四门版',x:['四门四座布局','快充普及','智能化补齐'],tag:'new'}]},
+
+{id:'wuling-hongguang',b:'Wuling',cn:'五菱宏光',n:'Hongguang',a:['宏光','秋名山'],s:'中国神车，累计销量超500万辆。',
+g:[
+{y:2010,e:2018,c:'CN100',n:'第一代',x:['前置后驱微面','"秋名山神车"梗起源','月销一度破8万'],tag:'hot'},
+{y:2018,e:2023,c:'CN112',n:'宏光S3 / PLUS',x:['后驱改为前驱','SUV化造型']},
+{y:2023,c:'CN220',n:'第四代',x:['1.5L+CVT','家用化转型'],tag:'new'}]},
+
+{id:'geely-emgrand',b:'Geely',cn:'吉利帝豪',n:'Emgrand',a:['帝豪','ec7','ec8'],s:'吉利第一个百万级车系，从EC7到第四代帝豪。',
+g:[
+{y:2009,e:2014,c:'EC7',n:'帝豪EC7',x:['吉利首款正向研发车型','收购沃尔沃前夜的转型之作'],tag:'classic'},
+{y:2014,e:2021,c:'FE-1',n:'新帝豪',x:['FE平台，家族式水滴涟漪前脸','1.5L与1.3T两种动力']},
+{y:2021,c:'FE-3',n:'第四代帝豪',x:['BMA平台，全系1.5L','内饰质感大幅提升'],tag:'new'}]},
+
+{id:'geely-xingyuel',b:'Geely',cn:'吉利星越L',n:'Monjaro',a:['星越l','monjaro'],s:'CMA平台中型SUV，长期中国SUV销量前列。',
+g:[{y:2021,c:'CMA',n:'星越L',x:['CMA平台，2.0T+7DCT/8AT','轴距2845mm，越级空间','三联屏内饰'],tag:'new'}]},
+
+{id:'changan-cs75',b:'Changan',cn:'长安CS75',n:'CS75',a:['cs75','cs75plus'],s:'长安最畅销SUV，CS75 PLUS立下大功。',
+g:[
+{y:2014,e:2019,c:'S301',n:'CS75',x:['长安进入紧凑SUV主力市场','1.8T与2.0L'],tag:'classic'},
+{y:2019,e:2022,c:'S311',n:'CS75 PLUS',x:['蓝鲸2.0T+爱信8AT','月销稳定破两万'],tag:'hot'},
+{y:2022,c:'S311M',n:'第二代CS75 PLUS',x:['全系蓝鲸动力','iDD插混版加入'],tag:'new'}]},
+
+{id:'changan-eado',b:'Changan',cn:'长安逸动',n:'Eado',a:['逸动','eado'],s:'长安轿车线支柱，累计销量超百万。',
+g:[
+{y:2012,e:2018,c:'C201',n:'逸动',x:['长安首款正向研发轿车','1.6L+5MT/4AT'],tag:'classic'},
+{y:2018,e:2022,c:'C211',n:'第二代逸动',x:['蓝鲸1.4T+7DCT','PLUS版同步推出'],tag:'hot'},
+{y:2022,c:'C216',n:'第三代逸动',x:['蓝鲸NE1.5T','方舟架构'],tag:'new'}]},
+
+{id:'chery-tiggo8',b:'Chery',cn:'奇瑞瑞虎8',n:'Tiggo 8',a:['瑞虎8','tiggo8'],s:'奇瑞销量担当，瑞虎8系列撑起品牌半壁。',
+g:[
+{y:2018,e:2020,c:'T1X',n:'瑞虎8',x:['1.5T+6MT/6DCT','五座与七座可选'],tag:'classic'},
+{y:2020,e:2022,c:'T1X.2',n:'瑞虎8 PLUS',x:['1.6TGDI鲲鹏动力','内饰质感提升'],tag:'hot'},
+{y:2022,e:2024,c:'T1X.3',n:'瑞虎8 PRO',x:['2.0TGDI 254马力','Lion 5.0智能座舱']},
+{y:2024,c:'T1X.4',n:'全新瑞虎8',x:['鲲鹏超级混动C-DM','8155芯片车机'],tag:'new'}]},
+
+{id:'chery-qq',b:'Chery',cn:'奇瑞QQ',n:'QQ',a:['qq','qq冰淇淋'],s:'中国微车启蒙符号，2003年上市。',
+g:[
+{y:2003,e:2011,c:'S11',n:'第一代',x:['0.8L/1.1L，售价3万级','中国私家车普及推手'],tag:'classic'},
+{y:2011,e:2015,c:'S11.2',n:'QQ3 / 新款',x:['外观圆润化','配置提升']},
+{y:2021,c:'QQ冰',n:'QQ冰淇淋',x:['纯电微型车','续航120-205km'],tag:'new'}]},
+
+/* ---------- 沃尔沃 / 极星 ---------- */
+{id:'volvo-xc90',b:'Volvo',cn:'沃尔沃XC90',n:'XC90',a:['xc90'],s:'沃尔沃旗舰SUV，安全标签的载体。',
+g:[
+{y:2002,e:2014,c:'1st',n:'第一代',x:['七座豪华SUV','城市安全系统雏形','瑞典坦克口碑'],tag:'classic'},
+{y:2015,e:2024,c:'SPA',n:'第二代',x:['SPA平台，2.0T四缸全系','雷神之锤大灯','T8插混旗舰']},
+{y:2024,c:'EX90',n:'纯电EX90',x:['SPA2纯电平台','激光雷达标配','品牌旗舰全面电动化'],tag:'new'}]},
+
+{id:'volvo-xc60',b:'Volvo',cn:'沃尔沃XC60',n:'XC60',a:['xc60'],s:'沃尔沃全球销量支柱。',
+g:[
+{y:2008,e:2017,c:'Y20',n:'第一代',x:['城市安全系统'],tag:'classic'},
+{y:2017,c:'SPA',n:'第二代',x:['SPA平台','T8插混','国内国产'],tag:'new'}]},
+
+{id:'polestar-2',b:'Polestar',cn:'极星2',n:'Polestar 2',a:['polestar2','极星2'],s:'极星首款量产车。',
+g:[{y:2020,c:'CMA',n:'首发',x:['双电机408马力','原生安卓车载系统'],tag:'new'}]},
+
+/* ---------- 法拉利 / 兰博基尼 ---------- */
+{id:'ferrari-f40',b:'Ferrari',cn:'法拉利F40',n:'F40',a:['f40'],s:'恩佐·法拉利生前批准的最后一款车。',
+sp:[{n:'F40 Competizione',y:1989,c:'F40',x:['赛道版，约700马力','仅约19台']}],
+g:[{y:1987,e:1992,c:'F40',n:'唯一一代',x:['2.9L V8双涡轮478马力','首款突破200mph的量产车','碳纤维/凯夫拉车身','仅生产1315辆'],tag:'classic'}]},
+
+{id:'ferrari-296',b:'Ferrari',cn:'法拉利296',n:'296',a:['296','296gtb','296gts'],s:'V6混动超跑，法拉利动力单元小型化的开始。',
+g:[{y:2022,c:'F171',n:'296 GTB / GTS',x:['3.0L 120度V6双涡轮+电机','综合830马力','纯电模式约25km','Assetto Fiorano赛道套件'],tag:'new'}]},
+
+{id:'ferrari-roma',b:'Ferrari',cn:'法拉利Roma',n:'Roma',a:['roma','罗马'],s:'法拉利前置V8 GT。',
+g:[{y:2020,c:'F169',n:'首发',x:['3.9T V8 620马力','8速双离合'],tag:'new'}]},
+
+{id:'lambo-countach',b:'Lamborghini',cn:'兰博基尼Countach',n:'Countach',a:['countach','康塔什'],s:'定义超跑造型的传奇，剪刀门+楔形车身。',
+g:[
+{y:1974,e:1990,c:'LP400',n:'LP400 / QV',x:['剪刀门与楔形车身开创先河','V12从3.9L进化为5.2L','QV版455马力'],tag:'classic'},
+{y:1990,e:1990,c:'25th',n:'25周年纪念版',x:['为纪念品牌25周年','造型更宽更夸张']}]},
+
+{id:'lambo-urus',b:'Lamborghini',cn:'兰博基尼Urus',n:'Urus',a:['urus','野牛'],s:'首款超跑SUV，销量救活兰博基尼。',
+g:[
+{y:2018,e:2024,c:'Urus',n:'首发',x:['4.0T V8 650马力','Performante 666马力'],tag:'hot'},
+{y:2024,c:'SE',n:'Urus SE 插混',x:['4.0T+电机，综合800马力'],tag:'new'}]},
+
+{id:'lambo-revuelto',b:'Lamborghini',cn:'兰博基尼Revuelto',n:'Revuelto',a:['revuelto','大牛'],s:'Aventador继任者，V12混动旗舰。',
+g:[{y:2023,c:'Revuelto',n:'首发',x:['6.5L V12+三电机','综合1015马力','全新8速双离合','零百约2.5秒'],tag:'new'}]},
+
+/* ---------- 阿尔法 / 菲亚特 / 标致 / 雷诺 / 斯柯达 / MINI ---------- */
+{id:'alfa-giulia',b:'Alfa Romeo',cn:'阿尔法·罗密欧Giulia',n:'Giulia',a:['giulia','阿尔法','quadrifoglio','gta'],s:'从1962年的105系列到2016年后驱复活的952，阿尔法最经典的中型轿车血统。',
+sp:[
+{n:'Giulia Quadrifoglio',y:2016,c:'952',x:['2.9T V6源自法拉利，510马力','纽北7分32秒，当时最快四门量产车']},
+{n:'Giulia GTA / GTAm',y:2020,c:'952',x:['540马力，减重约100kg','GTAm为双座赛道版，全球500台']}],
+g:[
+{y:1962,e:1978,c:'105',n:'Giulia（105 系列）',x:['接替Giulietta，四门中型轿车','1.6L双顶置凸轮轴全铝四缸','衍生Giulia Sprint GT与GTA赛车'],tag:'classic'},
+{y:2016,c:'952',n:'Giulia（952）',x:['回归后驱，与玛莎拉蒂共平台开发','Quadrifoglio版510马力','碳纤维传动轴、可选碳陶瓷刹车']}]},
+
+{id:'alfa-stelvio',b:'Alfa Romeo',cn:'阿尔法·罗密欧Stelvio',n:'Stelvio',a:['stelvio','阿尔法'],s:'阿尔法首款SUV，以Stelvio山口命名，Quadrifoglio版曾是最快SUV之一。',
+sp:[{n:'Stelvio Quadrifoglio',y:2017,c:'949',x:['2.9T V6 510马力','纽北7分51秒，曾是最快量产SUV']}],
+g:[{y:2017,c:'949',n:'Stelvio',x:['与Giulia共享Giorgio后驱平台','2.0T四驱与Quadrifoglio V6','以意大利Stelvio山口命名'],tag:'new'}]},
+
+{id:'fiat-500',b:'Fiat',cn:'菲亚特500',n:'500',a:['500','cinquecento','abarth'],s:'意大利国民小车，2024年转向纯电。',
+sp:[{n:'500 Abarth 695',y:2016,c:'312',x:['1.4T 180马力','Biposto赛道版']}],
+g:[
+{y:1957,e:1975,c:'F',n:'初代 Nuova 500',x:['后置双缸','累计产量389万辆','意大利经济奇迹象征'],tag:'classic'},
+{y:2007,e:2024,c:'312',n:'第二代',x:['复古造型复兴','Abarth 695 180马力'],tag:'hot'},
+{y:2024,c:'332',n:'第三代纯电',x:['纯电平台，续航320km','3+1车门选项'],tag:'new'}]},
+
+{id:'fiat-panda',b:'Fiat',cn:'菲亚特Panda',n:'Panda',a:['panda'],s:'意大利国民小车，累计超800万辆。',
+g:[
+{y:1980,e:2003,c:'141',n:'第一代',x:['方正盒子造型','累计产量450万辆'],tag:'classic'},
+{y:2003,e:2012,c:'169',n:'第二代',x:['2004欧洲年度车'],tag:'hot'},
+{y:2012,e:2024,c:'319',n:'第三代',x:['Panda 4x4越野版','2024年转纯电'],tag:'new'}]},
+
+{id:'peugeot-208',b:'Peugeot',cn:'标致208',n:'208',a:['208','e208'],s:'法国最畅销小车，纯电版e-208欧洲热销。',
+g:[
+{y:2012,e:2019,c:'A9',n:'第一代',x:['PF1平台','GTi 208马力'],tag:'classic'},
+{y:2019,c:'P21',n:'第二代',x:['3D i-Cockpit仪表','e-208纯电版','2020欧洲年度车'],tag:'new'}]},
+
+{id:'renault-clio',b:'Renault',cn:'雷诺Clio',n:'Clio',a:['clio'],s:'欧洲最畅销小车之一，多次欧洲年度车候选。',
+sp:[{n:'Clio Williams',y:1993,e:1996,c:'Clio I',x:['2.0L F7R 150马力','F1引擎供应商联名']}],
+g:[
+{y:1990,e:1998,c:'Clio I',n:'第一代',x:['取代雷诺5','1991欧洲年度车'],tag:'classic'},
+{y:1998,e:2005,c:'Clio II',n:'第二代',x:['Euro NCAP五星首批','Clio Sport 182马力']},
+{y:2005,e:2012,c:'Clio III',n:'第三代',x:['2006欧洲年度车','RS版197马力'],tag:'hot'},
+{y:2012,e:2019,c:'Clio IV',n:'第四代',x:['五门化','RS 200 EDC双离合']},
+{y:2019,c:'Clio V',n:'第五代',x:['CMF-B平台','E-Tech混动140马力'],tag:'new'}]},
+
+{id:'skoda-octavia',b:'Skoda',cn:'斯柯达明锐',n:'Octavia',a:['明锐','octavia','rs'],s:'斯柯达销量支柱，RS版本性价比之王。',
+sp:[{n:'Octavia RS 245',y:2017,c:'5E',x:['2.0T 245马力','零百6.6秒']}],
+g:[
+{y:1959,e:1971,c:'Type 985',n:'初代',x:['后置发动机','社会主义阵营国民车'],tag:'classic'},
+{y:1996,e:2004,c:'1U',n:'第一代（现代）',x:['大众集团平台','1.8T RS 180马力'],tag:'hot'},
+{y:2004,e:2013,c:'1Z',n:'第二代',x:['国内明锐国产起点','RS 2.0T 200马力']},
+{y:2013,e:2019,c:'5E',n:'第三代',x:['MQB平台','RS 245马力','旅行版RS国内热销'],tag:'hot'},
+{y:2019,c:'NX',n:'第四代',x:['RS 245/RS iV插混','国内明锐PRO'],tag:'new'}]},
+
+{id:'mini-cooper',b:'MINI',cn:'MINI',n:'MINI',a:['cooper','mini'],s:'英伦小车符号，从国民车到宝马子品牌。',
+sp:[{n:'John Cooper Works GP',y:2020,c:'F56',x:['306马力','限量3000台']}],
+g:[
+{y:1959,e:2000,c:'Classic',n:'经典Mini',x:['Alec Issigonis设计','横置发动机前驱','累计产量538万辆'],tag:'classic'},
+{y:2001,e:2006,c:'R50',n:'第一代（宝马）',x:['宝马收购后重生','1.6L Chrysler发动机','Cooper S机械增压'],tag:'hot'},
+{y:2006,e:2014,c:'R56',n:'第二代',x:['1.6T涡轮增压','JCW 211马力','Countryman加入']},
+{y:2014,e:2024,c:'F56',n:'第三代',x:['UKL前驱平台','JCW GP 306马力','纯电版MINI SE']},
+{y:2024,c:'J01',n:'第四代',x:['纯电与燃油双线','圆形中控屏保留','光束汽车国产'],tag:'new'}]},
+
+/* ---------- 超豪华 ---------- */
+{id:'bentley-continental',b:'Bentley',cn:'宾利欧陆GT',n:'Continental GT',a:['欧陆gt','continental'],s:'现代宾利复兴的标志性GT跑车。',
+g:[
+{y:2003,e:2011,c:'1st',n:'第一代',x:['W12 6.0L双涡轮','复兴宾利品牌的关键车型'],tag:'classic'},
+{y:2011,e:2018,c:'2nd',n:'第二代',x:['W12升至626马力','新增V8版本']},
+{y:2018,e:2024,c:'3rd',n:'第三代',x:['W12 659马力','全新平台减重','旋转中控屏']},
+{y:2024,c:'4th',n:'第四代',x:['Ultra Performance Hybrid插混','4.0T V8+电机综合782马力','取消W12'],tag:'new'}]},
+
+{id:'rr-phantom',b:'Rolls-Royce',cn:'劳斯莱斯幻影',n:'Phantom',a:['幻影','phantom'],s:'超豪华轿车终极形态。',
+g:[
+{y:1925,e:1980,c:'I-VI',n:'第一—六代',x:['1925年诞生','银魂与幻影并立'],tag:'classic'},
+{y:2003,e:2017,c:'VII',n:'第七代',x:['宝马接手后重生','6.75L V12','星空顶'],tag:'hot'},
+{y:2017,c:'VIII',n:'第八代',x:['全铝奢华架构','6.75L V12 571马力'],tag:'new'}]},
+
+{id:'rr-cullinan',b:'Rolls-Royce',cn:'劳斯莱斯库里南',n:'Cullinan',a:['库里南','cullinan'],s:'劳斯莱斯首款SUV，最大钻石命名。',
+g:[{y:2018,c:'Cullinan',n:'首发',x:['6.75L V12 571马力','对开尾门','Black Badge版'],tag:'new'}]},
+
+{id:'rr-spectre',b:'Rolls-Royce',cn:'劳斯莱斯Spectre',n:'Spectre',a:['spectre','闪灵'],s:'劳斯莱斯首款纯电量产车。',
+g:[{y:2023,c:'Spectre',n:'首发',x:['双电机四驱585马力','续航约530km','极致静谧与星空顶'],tag:'new'}]},
+
+{id:'aston-db',b:'Aston Martin',cn:'阿斯顿·马丁DB系列',n:'DB',a:['db5','db9','db11','db12','邦德'],s:'007邦德座驾，英式GT代名词。',
+g:[
+{y:1963,e:1965,c:'DB5',n:'DB5',x:['《金手指》邦德座驾','4.0L直六282马力'],tag:'classic'},
+{y:1994,e:2003,c:'DB7',n:'DB7',x:['福特时期复兴之作','6.0L V12']},
+{y:2003,e:2016,c:'DB9',n:'DB9',x:['VH铝合金平台','6.0L V12 450马力']},
+{y:2016,e:2023,c:'DB11',n:'DB11',x:['5.2L V12双涡轮608马力','AMG 4.0T V8可选']},
+{y:2023,c:'DB12',n:'DB12',x:['4.0T V8 680马力','全新信息娱乐系统','底盘全面强化'],tag:'new'}]},
+
+{id:'aston-dbx',b:'Aston Martin',cn:'阿斯顿·马丁DBX',n:'DBX',a:['dbx'],s:'阿斯顿马丁首款SUV。',
+g:[{y:2020,c:'DBX',n:'首发',x:['4.0T V8（AMG）550马力','DBX707 707马力'],tag:'new'}]},
+
+{id:'lr-defender',b:'Land Rover',cn:'路虎卫士',n:'Defender',a:['卫士','defender'],s:'越野车终极图腾，从军用工具车到豪华全地形SUV。',
+g:[
+{y:1948,e:1958,c:'Series I',n:'Series I',x:['受Willys Jeep启发','铝合金车身（战后钢材短缺）','功能至上工具车'],tag:'classic'},
+{y:1958,e:1971,c:'Series II',n:'Series II / IIA',x:['88/109英寸两种轴距','军用版大量服役']},
+{y:1971,e:1983,c:'Series III',n:'Series III',x:['全塑料格栅','同步器变速箱']},
+{y:1983,e:2016,c:'90/110',n:'经典Defender',x:['1990年正式启用Defender名称','盘簧悬架取代钢板簧','Tdi柴油机系列','生产33年超200万辆'],tag:'hot'},
+{y:2019,c:'L663',n:'全新Defender',x:['D7x全铝承载式车身','P300/P400+48V轻混','V8版525马力','90/110/130全系列'],tag:'new'}]},
+
+{id:'lr-rangerover',b:'Land Rover',cn:'路虎揽胜',n:'Range Rover',a:['揽胜','rangerover'],s:'英式豪华越野旗舰。',
+g:[
+{y:1970,e:1994,c:'Classic',n:'第一代',x:['豪华越野开创者','铝合金V8'],tag:'classic'},
+{y:1994,e:2001,c:'P38A',n:'第二代',x:['电子空气悬架']},
+{y:2001,e:2012,c:'L322',n:'第三代',x:['宝马时期开发','全地形反馈系统'],tag:'hot'},
+{y:2012,e:2021,c:'L405',n:'第四代',x:['全铝车身减重420kg','SVR 550马力']},
+{y:2021,c:'L460',n:'第五代',x:['MLA-Flex平台','全轮转向','纯电版2025年'],tag:'new'}]},
+
+{id:'bugatti-chiron',b:'Bugatti',cn:'布加迪Chiron',n:'Chiron',a:['chiron','veyron','威龙'],s:'Veyron继任者，极速纪录保持者。',
+g:[
+{y:2005,e:2015,c:'Veyron',n:'威龙',x:['8.0L W16四涡轮','极速407km/h'],tag:'classic'},
+{y:2016,e:2024,c:'Chiron',n:'Chiron',x:['8.0L W16 1500马力','Super Sport 300+ 490km/h'],tag:'hot'}]},
+
+{id:'bugatti-tourbillon',b:'Bugatti',cn:'布加迪Tourbillon',n:'Tourbillon',a:['tourbillon'],s:'Chiron继任者，回归自吸V16。',
+g:[{y:2026,n:'Tourbillon',up:1,x:['8.3L V16自然吸气+三电机','V16红线9000转','限量250辆'],tag:'new'}]},
+
+{id:'mclaren-750s',b:'McLaren',cn:'迈凯伦750S',n:'750S',a:['750s'],s:'720S的深度进化版，超级系列主力。',
+g:[{y:2023,c:'750S',n:'首发',x:['4.0T V8 750马力','碳纤维Monocage座舱','轻量化约30kg'],tag:'new'}]},
+
+{id:'mclaren-artura',b:'McLaren',cn:'迈凯伦Artura',n:'Artura',a:['artura'],s:'迈凯伦首款V6混动超跑。',
+g:[{y:2022,c:'Artura',n:'首发',x:['3.0T V6双涡轮+电机','综合680马力','碳纤维MCLA架构'],tag:'new'}]},
+
+{id:'lucid-air',b:'Lucid',cn:'Lucid Air',n:'Air',a:['lucid','sapphire'],s:'效率最高的电动豪华轿车。',
+g:[{y:2021,c:'Air',n:'首发',x:['Sapphire三电机1234马力','EPA续航超800km','超低风阻0.197'],tag:'new'}]}
+
+];
+
+/* ========== 索引与搜索 ========== */
+const MAP=new Map();
+CARS.forEach(c=>MAP.set(c.id,c));
+const IDX=[];
+const norm=s=>String(s||'').toLowerCase().replace(/[\s\-_.·（）()\/]/g,'');
+CARS.forEach(c=>{
+  const br=B[c.b]||{};
+  const toks=[c.id,c.cn,c.n,br.cn,...(c.a||[])];
+  (c.g||[]).forEach(g=>{if(g.c)toks.push(g.c);if(g.n)toks.push(g.n);});
+  (c.sp||[]).forEach(s=>toks.push(s.n));
+  [...new Set(toks.filter(Boolean))].forEach(t=>IDX.push({t:norm(t),id:c.id}));
+});
+
+function search(q){
+  const lo=norm(q); if(!lo)return[];
+  const sc=new Map();
+  const up=(id,v)=>{if(!sc.has(id)||sc.get(id)<v)sc.set(id,v)};
+  CARS.forEach(c=>{
+    const br=B[c.b]||{};
+    if(norm(c.cn)===lo||norm(c.n)===lo||norm(c.id)===lo)up(c.id,100);
+  });
+  IDX.forEach(o=>{
+    if(o.t===lo)up(o.id,95);
+    else if(o.t.length>lo.length&&o.t.startsWith(lo))up(o.id,82);
+    else if(o.t.includes(lo))up(o.id,60);
+    else if(o.t.length>=2&&lo.includes(o.t))up(o.id,45);
+  });
+  CARS.forEach(c=>{
+    const br=B[c.b]||{};
+    if([br.cn,br.en].some(x=>x&&norm(x).includes(lo)))up(c.id,30);
+  });
+  return [...sc.entries()].sort((a,b)=>b[1]-a[1]).map(e=>e[0]);
+}
+
+/* ========== 工具 ========== */
+const $=id=>document.getElementById(id);
+const esc=t=>String(t??'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+const bname=b=>(B[b]&&B[b].cn)||b;
+const dname=c=>c.cn;
+const status=g=>g.up?'up':(!g.e?'cur':'end');
+const stTxt=s=>s==='cur'?'在售':(s==='up'?'即将推出':'已停产');
+
+/* ========== 渲染 ========== */
+function renderGen(g){
+  const s=status(g), fl=g.t==='fl';
+  const range=g.up?`${g.y} 起`:(g.e?`${g.y} — ${g.e}`:`${g.y} — 至今`);
+  const pts=g.x||[];
+  return `<div class="gi ${fl?'fl':''}" data-s="${s}" data-t="${fl?'fl':'gen'}">
+  <div class="as"><div class="yr">${g.y}</div><div class="rg">${range}</div>
+  <div class="bd">${g.c?`<span class="cd">${esc(g.c)}</span>`:''}<span class="st1 ${s}">${stTxt(s)}</span>${fl?`<span class="cd">改款</span>`:''}</div></div>
+  <div class="mn"><div class="nm">${esc(g.n)}${g.tag?`<span class="gt ${g.tag}">${g.tag==='classic'?'里程碑':(g.tag==='hot'?'经典':'新')}</span>`:''}</div>
+  <div class="ups">${pts.map(p=>`<div class="up"><div class="dot"></div><span>${esc(p)}</span></div>`).join('')}</div></div></div>`;
+}
+
+function renderCar(car){
+  const br=B[car.b]||{f:'🚗'};
+  const gens=[...car.g].sort((a,b)=>b.y-a.y);
+  const genN=gens.filter(g=>g.t!=='fl').length;
+  const flN=gens.filter(g=>g.t==='fl').length;
+  const spN=(car.sp||[]).length;
+  const cur=gens.find(g=>!g.up&&!g.e);
+  const upc=gens.find(g=>g.up);
+  const ys=gens.map(g=>g.y);
+  const startY=Math.min(...ys);
+  const endY=Math.max(...gens.map(g=>g.e||g.y));
+  let state=cur?'cur':(upc?'up':'end');
+  let sm=(car.s||'');
+  const longest=[...car.g].filter(g=>g.t!=='fl').reduce((a,b)=>((b.e||NOW)-b.y)>((a.e||NOW)-a.y)?b:a,car.g[0]);
+
+  const filters=[['all','全部'],['gen','仅换代'],['fl','仅改款'],['cur','在售'],['end','停产'],['up','即将']];
+  $('res').innerHTML=`<div class="card">
+  <div class="hd"><button class="x" onclick="home()">✕</button>
+  <h2>${br.f} ${esc(bname(car.b))} ${esc(car.n)}<span class="st1 ${state}">${stTxt(state)}</span></h2>
+  <div class="sub">${genN} 代 · ${flN} 次改款 · 自 ${startY} 年起${gens.some(g=>!g.up&&!g.e)?' · 跨度 '+(NOW-startY)+' 年':''}</div>
+  ${sm?`<div class="sum">${esc(sm)}</div>`:''}
+  <div class="meta">
+    ${genN>1?`<span class="mc">平均 ${((endY-startY)/(genN-1)).toFixed(1)} 年/代</span>`:''}
+    <span class="mc">最长 ${esc(longest.n)} · ${(longest.e||NOW)-longest.y} 年</span>
+    ${flN?`<span class="mc">改款 ${flN} 次</span>`:''}
+    ${spN?`<span class="mc">特别版 ${spN} 款</span>`:''}
+  </div></div>
+  <div class="fls">${filters.map((f,i)=>`<span class="pill ${i===0?'on':''}" data-f="${f[0]}">${f[1]}</span>`).join('')}</div>
+  <div class="tl">${gens.map(renderGen).join('')}</div>
+  ${spN?`<div class="sp"><div class="sph">⭐ 高性能与特别版<span>${spN} 款</span></div>
+  ${car.sp.map(s=>`<div class="spi"><div class="as"><div class="spy">${s.y}${s.e?' — '+s.e:' — 至今'}</div>${s.c?`<div class="cd" style="width:fit-content">${esc(s.c)}</div>`:''}</div>
+  <div><div class="spn">${esc(s.n)}</div>${s.x?`<div class="spx">${s.x.map(esc).join(' · ')}</div>`:''}</div></div>`).join('')}</div>`:''}
+  <div class="ft"><span>📊 ${genN} 代 · ${startY} – ${cur?'至今':(upc?upc.y+' 起':endY)}</span>
+  ${br.u?`<a href="${br.u}" target="_blank" rel="noopener">官方站点 ↗</a>`:`<span>数据更新至 ${DATA_UPDATED}</span>`}</div></div>`;
+  window.scrollTo(0,0);
+}
+
+/* ========== 筛选 ========== */
+function setFilter(f){
+  document.querySelectorAll('.pill').forEach(p=>p.classList.toggle('on',p.dataset.f===f));
+  const items=[...document.querySelectorAll('.gi')];
+  items.forEach(el=>{
+    const s=el.dataset.s, tp=el.dataset.t;
+    let ok=true;
+    if(f==='cur')ok=s==='cur';
+    else if(f==='end')ok=s==='end';
+    else if(f==='up')ok=s==='up';
+    else if(f==='fl')ok=tp==='fl';
+    else if(f==='gen')ok=tp==='gen';
+    el.style.display=ok?'':'none';
+  });
+  const tl=document.querySelector('.tl'); if(!tl)return;
+  const old=document.getElementById('fe'); if(old)old.remove();
+  if(items.length&&items.every(e=>e.style.display==='none')){
+    const d=document.createElement('div');
+    d.id='fe'; d.className='empty'; d.textContent='该筛选条件下没有条目，点「全部」查看完整时间线';
+    tl.appendChild(d);
+  }
+}
+
+/* ========== 路由 ========== */
+function push(h){try{history.pushState(null,'',h||location.pathname);}catch(e){}}
+function collapse(on){
+  $('logo').classList.toggle('collapsed',on);
+  $('sw').classList.toggle('collapsed',on);
+  $('tags').classList.toggle('off',on);
+  $('browse').classList.toggle('off',on);
+  $('stats').classList.toggle('off',on);
+  $('back').classList.toggle('on',on);
+}
+function openCar(id,p){
+  const c=MAP.get(id); if(!c)return;
+  collapse(true);
+  $('all').classList.remove('on');
+  $('si').value=c.n;
+  $('clr').classList.add('on');
+  hideSg();
+  renderCar(c);
+  if(p)push('#c='+encodeURIComponent(id));
+  window.scrollTo(0,0);
+}
+function showAll(){
+  collapse(true);
+  $('res').innerHTML='';
+  const g={};
+  CARS.forEach(c=>(g[c.b]=g[c.b]||[]).push(c));
+  const keys=Object.keys(g).sort((a,b)=>bname(a).localeCompare(bname(b),'zh'));
+  let h=`<div class="ah">全部车型<span>${CARS.length} 款 · ${keys.length} 个品牌</span></div>`;
+  keys.forEach(b=>{
+    const br=B[b]||{f:'🚗'};
+    h+=`<div class="ab"><h4>${br.f} ${esc(bname(b))}<span>${g[b].length}</span></h4><div class="ch">`;
+    g[b].sort((x,y)=>x.cn.localeCompare(y.cn,'zh')).forEach(c=>{
+      const on=c.g.some(x=>!x.up&&!x.e);
+      h+=`<div class="chip" onclick="openCar('${c.id}',1)">${esc(c.cn)}<i>${on?'在售':'停产'}</i></div>`;
+    });
+    h+='</div></div>';
+  });
+  $('all').innerHTML=h;
+  $('all').classList.add('on');
+  push('#all');
+  window.scrollTo(0,0);
+}
+function home(){
+  push('');
+  collapse(false);
+  $('res').innerHTML='';
+  $('all').classList.remove('on');
+  $('si').value='';
+  $('clr').classList.remove('on');
+  hideSg();
+  $('si').focus();
+}
+function route(){
+  const h=location.hash.slice(1);
+  if(!h){home();return;}
+  if(h==='all'){showAll();return;}
+  if(h.startsWith('c=')){
+    const id=decodeURIComponent(h.slice(2));
+    if(MAP.has(id))openCar(id,0);
+  }
+}
+
+/* ========== 搜索交互 ========== */
+function showSg(v){
+  const ids=search(v).slice(0,6);
+  const sg=$('sg');
+  if(!ids.length){
+    sg.innerHTML=`<div class="sgi" style="opacity:.45;cursor:default"><b>未收录「${esc(v)}」</b></div>`;
+  }else{
+    sg.innerHTML=ids.map(id=>{
+      const c=MAP.get(id), br=B[c.b]||{f:'🚗'};
+      const n=c.g.filter(g=>g.t!=='fl').length;
+      return `<div class="sgi" data-k="${c.id}"><span>${br.f}</span><b>${esc(c.cn)}</b><em>${esc(bname(c.b))} · ${n}代${c.sp?' · '+c.sp.length+'★':''}</em></div>`;
+    }).join('');
+  }
+  sg.classList.add('on');
+}
+function hideSg(){$('sg').classList.remove('on')}
+function doSearch(){
+  const kw=$('si').value.trim(); if(!kw)return;
+  hideSg();
+  const ids=search(kw);
+  collapse(true);
+  if(!ids.length){
+    $('all').classList.remove('on');
+    $('res').innerHTML=`<div class="card"><div class="nr"><div class="nri">🔍</div>
+    <div class="nrt">未收录「${esc(kw)}」的迭代历史</div>
+    <div class="nrh">试试：911、E46、思域、Type R、Model Y、Giulia …<br>或点左上「←」返回浏览全部车型</div></div></div>`;
+    window.scrollTo(0,0);
+    return;
+  }
+  openCar(ids[0],1);
+}
+
+/* ========== 初始化 ========== */
+const HOT=['porsche-911','honda-civic','bmw-3','alfa-giulia','vw-golf','tesla-modely','toyota-corolla','mercedes-s','toyota-rav4','ford-mustang','nissan-gtr','chevy-corvette','byd-han','xiaomi-su7','aito-m9','jeep-wrangler','toyota-alphard','wuling-hongguang'];
+
+window.addEventListener('DOMContentLoaded',()=>{
+  const spT=CARS.reduce((n,c)=>n+(c.sp?c.sp.length:0),0);
+  $('stats').innerHTML=`收录 ${CARS.length} 款车型 · ${Object.keys(B).length} 个品牌 · ${spT} 款特别版<br>换代与改款状态 · 数据更新至 ${DATA_UPDATED}`;
+  $('foot').textContent=`数据更新至 ${DATA_UPDATED} · AutoGen`;
+
+  $('tags').innerHTML=HOT.map(id=>{
+    const c=MAP.get(id); return c?`<span class="tag" data-k="${id}">${esc(c.cn)}</span>`:'';
+  }).join('');
+
+  const si=$('si');
+  si.addEventListener('input',e=>{
+    const v=e.target.value.trim();
+    $('clr').classList.toggle('on',v.length>0);
+    if(v)showSg(v); else hideSg();
+  });
+  si.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();doSearch();}});
+  si.addEventListener('focus',()=>{if(si.value.trim())showSg(si.value.trim());});
+  $('clr').addEventListener('click',e=>{e.preventDefault();e.stopPropagation();$('si').value='';$('clr').classList.remove('on');hideSg();$('si').focus();});
+  $('go').addEventListener('click',e=>{e.preventDefault();e.stopPropagation();doSearch();});
+  $('sg').addEventListener('click',e=>{
+    const it=e.target.closest('.sgi');
+    if(it&&it.dataset.k){hideSg();openCar(it.dataset.k,1);}
+  });
+  $('tags').addEventListener('click',e=>{
+    const t=e.target.closest('.tag');
+    if(t&&t.dataset.k)openCar(t.dataset.k,1);
+  });
+  $('res').addEventListener('click',e=>{
+    const p=e.target.closest('.pill');
+    if(p)setFilter(p.dataset.f);
+  });
+  document.addEventListener('click',e=>{if(!e.target.closest('.sw'))hideSg();});
+  route();
+});
+window.addEventListener('hashchange',route);
+</script>
+</body>
+</html>
